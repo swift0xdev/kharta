@@ -1,0 +1,20 @@
+{
+  "name": "@kharta/nlp-darija",
+  "version": "0.4.0",
+  "description": "Zero-dependency browser-safe Moroccan Darija, Arabizi, Arabic, French, and Tifinagh NLP toolkit: transliteration, script & code-switch detection, structured Moroccan address parser, and COD e-commerce intent/slot extraction.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

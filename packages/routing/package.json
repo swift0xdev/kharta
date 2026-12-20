@@ -1,0 +1,24 @@
+{
+  "name": "@kharta/routing",
+  "version": "0.1.0",
+  "description": "Offline Moroccan distance matrix, geodesic corridor graph (A*/Dijkstra), nearest hub lookup, and logistics/COD shipping zone estimator.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/data": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

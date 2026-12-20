@@ -1,0 +1,15 @@
+{
+  "name": "@kharta/zellige-lab",
+  "version": "0.4.0",
+  "description": "Standalone parametric Moroccan Zellige CAD & preset gallery powered by @kharta/zellige (SVG, CSS data-URI, CNC DXF, 3D Wavefront OBJ, GLSL shader export).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "bun build src/main.ts --outfile dist/zellige-lab.js --target browser --minify",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "@kharta/zellige": "0.3.0"
+  }
+}

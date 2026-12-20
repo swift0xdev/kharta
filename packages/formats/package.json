@@ -1,0 +1,23 @@
+{
+  "name": "@kharta/formats",
+  "version": "0.2.0",
+  "description": "Zero-dependency geospatial interchange codecs: WKT, KML, GPX, TopoJSON v1 writer, PostGIS/SQLite SQL export, RFC 4180 CSV (Arabic UTF-8 BOM), Google Encoded Polyline, and GeoHash.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

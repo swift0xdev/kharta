@@ -1,0 +1,20 @@
+{
+  "name": "@kharta/ma-standards",
+  "version": "0.2.0",
+  "description": "Deterministic Moroccan identifiers, banking (RIB mod-97, IBAN MA), ICE (15-digit mod-97), CIN/CNIE, ANRT +212 phone parser, MAD invoice-words formatter, and CNDP Loi 09-08 reversible PII vault.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kharta Zellige Lab — الزليج المغربي | Parametric Islamic Geometry CAD</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="glyph">۞</span>
+        <div>
+          <h1>ZELLIGE LAB <span class="ar" dir="rtl">مختبر الزليج</span></h1>
+          <p>Euclidean Hankin Star-Rosette CAD · SVG · CSS · CNC DXF · 3D OBJ · GLSL</p>
+        </div>
+      </div>
+      <div class="exports">
+        <a href="http://127.0.0.1:4173" class="btn" data-app="studio" style="text-decoration:none">Studio</a>
+        <a href="http://127.0.0.1:4177" class="btn" data-app="intel-hub" style="text-decoration:none">Intel Hub</a>
+        <a href="http://127.0.0.1:4176" class="btn" data-app="explorer" style="text-decoration:none">Explorer</a>
+        <button id="exp-svg" class="btn">SVG</button>
+        <button id="exp-css" class="btn">CSS URI</button>
+        <button id="exp-dxf" class="btn">CNC DXF</button>
+        <button id="exp-obj" class="btn">3D OBJ</button>
+        <button id="exp-glsl" class="btn btn-accent">GLSL Shader</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel">
+        <section class="group">
+          <label>City Heritage Presets</label>
+          <div id="presets" class="preset-grid"></div>
+        </section>
+
+        <section class="group">
+          <label>Symmetry Fold (Khatam Points)</label>
+          <div id="folds" class="seg-row">
+            <button data-fold="6" class="seg">6</button>
+            <button data-fold="8" class="seg active">8</button>
+            <button data-fold="10" class="seg">10</button>
+            <button data-fold="12" class="seg">12</button>
+            <button data-fold="16" class="seg">16</button>
+          </div>
+        </section>
+
+        <section class="group">
+          <div class="slider-row">
+            <label for="sl-angle">Contact Angle <strong id="v-angle">60°</strong></label>
+            <input id="sl-angle" type="range" min="35" max="80" value="60" />
+          </div>
+          <div class="slider-row">
+            <label for="sl-inner">Inner Valley Ratio <strong id="v-inner">0.46</strong></label>
+            <input id="sl-inner" type="range" min="25" max="72" value="46" />
+          </div>
+          <div class="slider-row">
+            <label for="sl-mortar">Mortar Joint <strong id="v-mortar">1.4 px</strong></label>
+            <input id="sl-mortar" type="range" min="0" max="60" value="14" />
+          </div>
+          <div class="slider-row">
+            <label for="sl-rot">Rotation <strong id="v-rot">0°</strong></label>
+            <input id="sl-rot" type="range" min="0" max="180" value="0" />
+          </div>
+          <div class="slider-row">
+            <label for="sl-cols">Grid Columns <strong id="v-cols">3×3</strong></label>
+            <input id="sl-cols" type="range" min="1" max="5" value="3" />
+          </div>
+          <div class="slider-row">
+            <label for="sl-radius">Tile Radius <strong id="v-radius">72 mm</strong></label>
+            <input id="sl-radius" type="range" min="36" max="120" value="72" />
+          </div>
+        </section>
+
+        <section class="group">
+          <label class="toggle"><input id="chk-ring" type="checkbox" checked /> Include outer ceramic border ring</label>
+          <label class="toggle"><input id="chk-wire" type="checkbox" /> Overlay construction rays</label>
+        </section>
+
+        <section class="stats">
+          <div><span>FACES</span><strong id="st-faces">—</strong></div>
+          <div><span>SEGMENTS</span><strong id="st-segs">—</strong></div>
+          <div><span>PALETTE</span><strong id="st-pal">Fès</strong></div>
+        </section>
+      </aside>
+
+      <section class="stage-wrap">
+        <div id="stage" class="stage"></div>
+        <div class="code-drawer">
+          <div class="drawer-head">
+            <span id="code-title">Generated GLSL / CSS / DXF Preview</span>
+            <button id="btn-copy-code" class="btn">Copy</button>
+          </div>
+          <pre id="code-preview" class="code-pre"></pre>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="./dist/zellige-lab.js"></script>
+  </body>
+</html>

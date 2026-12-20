@@ -1,0 +1,28 @@
+{
+  "name": "@kharta/search",
+  "version": "0.1.0",
+  "description": "Sub-millisecond offline Moroccan geocoder supporting Arabic, French, Tifinagh (Standard Moroccan Amazigh), Darija/Arabizi, postcodes, slang, and typo tolerance.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/engine.d.ts",
+      "default": "./dist/engine.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/data": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

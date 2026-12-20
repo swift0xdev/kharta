@@ -1,0 +1,18 @@
+{
+  "name": "@kharta/intel-hub",
+  "version": "0.6.0",
+  "description": "Kharta Intel Hub — offline Moroccan Omni-Search & Identifier Intelligence web app: IAM/Orange/Inwi phone lookup, banks/SWIFT, ICE/RIB/IBAN, CNIE issuing area, vehicle plates (1-89), airports, ports, rail, universities, text scanner, batch CSV lookup, shipping zone quotes, and Moroccan holiday SLA calendar.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "bun build src/main.ts --outfile dist/intel-hub.js --target browser --minify",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "@kharta/ma-directory": "0.6.0",
+    "@kharta/intel-lookup": "0.6.0",
+    "@kharta/logistics": "0.6.0",
+    "@kharta/calendar-ma": "0.6.0"
+  }
+}

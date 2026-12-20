@@ -1,0 +1,21 @@
+{
+  "name": "@kharta/data-intel",
+  "version": "0.2.0",
+  "description": "Compiled HCP RGPH 2024/2014 socio-economic intelligence for Morocco: population growth, spoken languages (Darija/Tamazight/Tarifit/Tachelhit/Hassaniya), education, unemployment, economy establishments, housing stock, 2014->2024 crosswalk, and 10,471 neighbourhoods.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./data/*": "./data/*"
+  },
+  "files": ["dist", "data"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

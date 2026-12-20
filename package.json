@@ -1,0 +1,65 @@
+{
+  "name": "kharta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "World-class offline Morocco geospatial engine — verified 12 regions, 75 provinces, 1,503 communes, binary .khb codec, AR/FR/Tifinagh/Arabizi search, SSR SVG & 60 FPS WebGL2 3D, routing, studio, CLI, geo-audit, MCP & Python SDK.",
+  "license": "MIT",
+  "author": "Yassine Fares <yassinfaresgb@gmail.com> (https://0xswift.space)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/swift0xdev/kharta.git"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/data",
+    "packages/data-intel",
+    "packages/search",
+    "packages/routing",
+    "packages/spatial",
+    "packages/formats",
+    "packages/ma-standards",
+    "packages/ma-directory",
+    "packages/intel-lookup",
+    "packages/calendar-ma",
+    "packages/logistics",
+    "packages/zellige",
+    "packages/morocco-finance",
+    "packages/rtl-pdf",
+    "packages/sql-engine",
+    "packages/nlp-darija",
+    "packages/charts",
+    "packages/engine-2d",
+    "packages/testing-kit",
+    "packages/server",
+    "packages/proxy",
+    "packages/renderer-svg",
+    "packages/renderer-gl",
+    "packages/react",
+    "packages/vue",
+    "packages/svelte",
+    "packages/geo-audit",
+    "packages/cli",
+    "packages/mcp",
+    "apps/studio",
+    "apps/zellige-lab",
+    "apps/explorer",
+    "apps/intel-hub"
+  ],
+  "scripts": {
+    "pipeline:fetch": "node data-pipeline/fetch.mjs",
+    "pipeline:compile": "node data-pipeline/compile.mjs",
+    "pipeline:verify": "node data-pipeline/verify.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "bun test",
+    "bench": "node tests/bench.mjs",
+    "serve:all": "node scripts/serve-all.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@kharta/renderer-svg",
+  "version": "0.1.0",
+  "description": "SSR-safe vector SVG renderer for Morocco maps with choropleth scales (sequential, diverging, quantile, Jenks), 6 curated themes (Obsidian, Zellige, Atlas, Sahara, Light, Print), great-circle arcs, and collision-free multilingual labels.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

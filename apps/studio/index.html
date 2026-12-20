@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kharta Studio — خريطة | Offline Morocco Map & Tools</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="gl-canvas" tabindex="0" aria-label="Interactive Morocco 2D/3D map"></canvas>
+      <div id="svg-fallback" hidden></div>
+      <div id="label-layer" class="label-layer" aria-hidden="true"></div>
+
+      <header class="hud-top">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div class="brand-title">KHARTA <span class="ar">خريطة</span></div>
+        </div>
+
+        <button id="cmd-trigger" class="cmd-btn" type="button">
+          <span class="cmd-dot"></span>
+          <span>Search city, Arabic, Tifinagh, postcode…</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+
+        <div class="export-group">
+          <button id="btn-ma-tools" class="pill" type="button">ID Checker</button>
+          <button id="btn-workbench" class="pill pill-accent" type="button">Workbench</button>
+          <div class="export-wrap">
+            <button id="btn-export-menu" class="pill" type="button">Export ▾</button>
+            <div id="export-menu" class="export-menu" hidden>
+              <button id="btn-export-png" type="button">Save PNG Image</button>
+              <button id="btn-export-svg" type="button">Save SVG Vector</button>
+              <button id="btn-export-kml" type="button">Save Google Earth KML</button>
+              <button id="btn-poster" type="button">6-Panel RGPH Poster</button>
+              <button id="btn-copy-react" type="button">Copy React Snippet</button>
+              <hr class="menu-sep" />
+              <a href="http://127.0.0.1:4177" target="_blank" rel="noopener">Open Intel Hub ↗</a>
+              <a href="http://127.0.0.1:4175" target="_blank" rel="noopener">Open Zellige Lab ↗</a>
+              <a href="http://127.0.0.1:4176" target="_blank" rel="noopener">Open RGPH Explorer ↗</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <aside id="inspector" class="inspector" aria-live="polite">
+        <div class="ins-kicker" id="ins-code">CLICK OR HOVER A REGION</div>
+        <div class="ins-title" id="ins-fr">Royaume du Maroc</div>
+        <div class="ins-ar" id="ins-ar" dir="rtl">المملكة المغربية</div>
+        <div class="ins-zgh" id="ins-zgh">ⵜⴰⴳⵍⴷⵉⵜ ⵏ ⵍⵎⵖⵔⵉⴱ</div>
+        <div class="ins-grid">
+          <div class="ins-stat"><span>POP 2024</span><strong id="ins-pop">36,828,330</strong></div>
+          <div class="ins-stat"><span>AREA</span><strong id="ins-area">683,750 km²</strong></div>
+          <div class="ins-stat"><span>DENSITY</span><strong id="ins-density">53.9 /km²</strong></div>
+          <div class="ins-stat"><span>VIEW</span><strong id="ins-metric">Population 2024</strong></div>
+        </div>
+        <div class="ins-note-row">
+          <div class="ins-note" id="ins-csv-note">Tip: drop a CSV (city, value) anywhere to map it locally.</div>
+          <button id="btn-clear-csv" class="tiny-btn" type="button" hidden>Clear CSV</button>
+        </div>
+      </aside>
+
+      <aside id="analytics" class="analytics">
+        <div class="an-head">
+          <span class="an-kicker">METRIC</span>
+          <select id="metric-select" class="dock-select" aria-label="Census metric">
+            <option value="population2024">Population 2024</option>
+            <option value="growthPct">Growth 2014→2024 (%)</option>
+            <option value="businesses">Businesses</option>
+            <option value="jobs">Jobs</option>
+            <option value="founded2020Plus">Startups (2020+)</option>
+            <option value="unemploymentRate">Unemployment (%)</option>
+            <option value="illiteracyRate10Plus">Illiteracy 10+ (%)</option>
+            <option value="deficitRate">Housing Deficit (%)</option>
+            <option value="darija">Darija (%)</option>
+            <option value="tachelhit">Tachelhit (%)</option>
+            <option value="tamazight">Tamazight (%)</option>
+            <option value="tarifit">Tarifit (%)</option>
+            <option value="hassania">Hassaniya (%)</option>
+            <option value="runningWater">Running Water (%)</option>
+          </select>
+        </div>
+        <div id="an-bars" class="an-bars"></div>
+        <div class="an-kpis">
+          <div><span>GINI</span><strong id="kpi-gini">—</strong></div>
+          <div><span>MORAN'S I</span><strong id="kpi-moran">—</strong></div>
+          <div><span>SPATIAL</span><strong id="kpi-pattern">—</strong></div>
+        </div>
+      </aside>
+
+      <!-- Live Theme-Synced Legend (Mifta7) -->
+      <div id="map-legend" class="map-legend" aria-label="Map color legend">
+        <div class="legend-top">
+          <span id="legend-title">Population 2024</span>
+          <span id="legend-theme-tag">Zellige</span>
+        </div>
+        <div id="legend-ramp" class="legend-ramp"></div>
+        <div class="legend-labels">
+          <span id="legend-min">—</span>
+          <span id="legend-mid">—</span>
+          <span id="legend-max">—</span>
+        </div>
+      </div>
+
+      <!-- Easy Floating On-Map Camera Controls -->
+      <div class="map-ctrl" aria-label="Map camera controls">
+        <button id="ctrl-zoom-in" type="button" title="Zoom in (+)">+</button>
+        <button id="ctrl-zoom-out" type="button" title="Zoom out (−)">−</button>
+        <button id="ctrl-fit" type="button" title="Reset view (R)">⌖</button>
+        <div class="ctrl-sep"></div>
+        <button id="ctrl-up" type="button" title="Pan north (↑)">↑</button>
+        <div class="ctrl-row">
+          <button id="ctrl-left" type="button" title="Pan west (←)">←</button>
+          <button id="ctrl-right" type="button" title="Pan east (→)">→</button>
+        </div>
+        <button id="ctrl-down" type="button" title="Pan south (↓)">↓</button>
+      </div>
+
+      <nav class="dock" aria-label="Map controls">
+        <div class="dock-group" id="mode-group">
+          <button class="seg active" data-mode="2d" type="button">2D</button>
+          <button class="seg" data-mode="3d" type="button">3D</button>
+        </div>
+        <label class="tilt-wrap" title="Camera 3D tilt angle">
+          <span>Tilt</span>
+          <input id="tilt-slider" type="range" min="0" max="68" value="0" />
+        </label>
+        <div class="dock-sep"></div>
+        <div class="dock-group" id="layer-group">
+          <button class="seg active" data-layer="regions" type="button">Regions</button>
+          <button class="seg" data-layer="provinces" type="button">Provinces</button>
+        </div>
+        <div class="dock-sep"></div>
+        <div class="dock-group" id="theme-group" title="Map color theme">
+          <button class="swatch active" data-theme="zellige" title="Zellige" type="button"></button>
+          <button class="swatch" data-theme="obsidian" title="Obsidian" type="button"></button>
+          <button class="swatch" data-theme="atlas" title="Atlas" type="button"></button>
+          <button class="swatch" data-theme="sahara" title="Sahara" type="button"></button>
+          <button class="swatch" data-theme="light" title="Light" type="button"></button>
+        </div>
+        <div class="dock-sep"></div>
+        <div class="dock-group">
+          <select id="lang-select" class="dock-select" aria-label="Label language" title="Region/city label language">
+            <option value="both" selected>FR + AR</option>
+            <option value="fr">FR</option>
+            <option value="ar">AR</option>
+            <option value="zgh">ⵣ ZGH</option>
+            <option value="off">Labels Off</option>
+          </select>
+          <button id="btn-cities" class="seg active" type="button" title="Toggle major city pins">Cities</button>
+          <button id="btn-borders" class="seg active" type="button">Borders</button>
+          <button id="btn-arcs" class="seg active" type="button">Arcs</button>
+          <button id="btn-orbit" class="seg" type="button" title="Auto-rotate 3D">Orbit</button>
+          <button id="btn-sample-csv" class="seg" type="button">Demo</button>
+          <select id="proj-select" class="dock-select" aria-label="Projection">
+            <option value="albers-morocco">Albers MA</option>
+            <option value="mercator">Mercator</option>
+            <option value="epsg:26191">Merchich 26191</option>
+            <option value="epsg:26192">Merchich 26192</option>
+            <option value="epsg:26194">Merchich 26194</option>
+            <option value="epsg:26195">Merchich 26195</option>
+          </select>
+        </div>
+      </nav>
+
+      <div class="drop-overlay" id="drop-overlay" hidden>
+        <div class="drop-box">
+          <strong>Drop CSV to Map Locally</strong>
+          <span>Zero server upload · Matches Arabic, French, Tifinagh, Arabizi &amp; typos</span>
+        </div>
+      </div>
+
+      <div class="cmd-modal" id="cmd-modal" hidden>
+        <div class="cmd-card">
+          <input
+            id="cmd-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Try: casa · kesh · l3ayoun · da5la · الدار البيضاء · ⵎⵕⵕⴰⴽⵛ · 73000"
+          />
+          <div id="cmd-results" class="cmd-results"></div>
+          <div class="cmd-foot">
+            <span>↑↓ select · Enter focus · Offline 1,631 places</span>
+            <span>ESC to close</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-modal" id="ma-modal" hidden>
+        <div class="cmd-card ma-card">
+          <div class="ma-head">
+            <div>
+              <strong>Moroccan Omni-Lookup &amp; Privacy Checker</strong>
+              <div class="ma-sub">Phones (IAM/Orange/Inwi), RIB/IBAN+SWIFT, ICE, CNIE city, plates (1–89), airports, banks, universities &amp; CNDP masking (0 bytes sent).</div>
+            </div>
+            <button id="ma-close" class="pill" type="button">Close</button>
+          </div>
+          <div class="ma-body">
+            <textarea id="ma-input" rows="3" placeholder="Try: 0661234567 · 0700123456 · 12345-أ-26 · BE123456 · CMN · Attijari · UM5 · RIB · ICE..."></textarea>
+            <div class="ma-actions">
+              <button id="ma-run" class="pill pill-accent" type="button">Inspect Locally</button>
+              <button id="ma-sample-cin" class="pill" type="button">Sample CIN</button>
+              <button id="ma-sample" class="pill" type="button">Mixed Sample</button>
+              <button id="ma-clear" class="pill" type="button">Clear</button>
+              <a href="http://127.0.0.1:4177" target="_blank" rel="noopener" class="pill">Full Intel Hub ↗</a>
+            </div>
+            <div id="ma-results" class="ma-results">
+              <div class="ma-empty">Type any Moroccan ID above and click <strong>Inspect Locally</strong>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-modal" id="wb-drawer" hidden>
+        <div class="cmd-card wb-card">
+          <div class="wb-head">
+            <div class="wb-tabs">
+              <button class="wb-tab active" data-tab="cod" type="button">COD Profit</button>
+              <button class="wb-tab" data-tab="nlp" type="button">Darija Reader</button>
+              <button class="wb-tab" data-tab="zellige" type="button">Zellige Studio</button>
+              <button class="wb-tab" data-tab="invoice" type="button">Facture (AR/FR)</button>
+            </div>
+            <button id="wb-close" class="pill" type="button">Close</button>
+          </div>
+          <div class="wb-pane" id="wb-cod">
+            <div class="wb-inputs">
+              <label>Leads<input id="cod-raw" type="number" value="500" /></label>
+              <label>Price (MAD)<input id="cod-price" type="number" value="299" /></label>
+              <label>Cost (MAD)<input id="cod-cogs" type="number" value="75" /></label>
+              <label>Pack<input id="cod-pack" type="number" value="8" /></label>
+              <label>Ad / Lead<input id="cod-cpl" type="number" value="28" /></label>
+              <label>Confirm %<input id="cod-conf" type="number" value="72" /></label>
+              <label>Deliver %<input id="cod-deliv" type="number" value="68" /></label>
+              <label>Shipping<input id="cod-fee" type="number" value="35" /></label>
+              <label>Return Fee<input id="cod-rts" type="number" value="15" /></label>
+            </div>
+            <div id="cod-kpis" class="wb-kpis"></div>
+            <div id="cod-chart" class="wb-chart"></div>
+          </div>
+          <div class="wb-pane" id="wb-nlp" hidden>
+            <div class="ma-actions">
+              <button id="nlp-sample-order" class="pill" type="button">Example: Arabizi Order</button>
+              <button id="nlp-sample-ar" class="pill" type="button">Example: Arabic Address</button>
+            </div>
+            <textarea id="nlp-input" class="wb-text" rows="3" placeholder="Paste any Moroccan WhatsApp order or address (Darija, Arabizi, French, Arabic)…"></textarea>
+            <div id="nlp-results" class="nlp-results"></div>
+          </div>
+          <div class="wb-pane" id="wb-zellige" hidden>
+            <div class="wb-z-controls">
+              <select id="zl-fold" class="dock-select">
+                <option value="6">6-Fold</option>
+                <option value="8" selected>8-Fold</option>
+                <option value="10">10-Fold</option>
+                <option value="12">12-Fold</option>
+                <option value="16">16-Fold</option>
+              </select>
+              <select id="zl-pal" class="dock-select">
+                <option value="fez-cobalt">Fez Cobalt</option>
+                <option value="emerald-royal">Emerald Royal</option>
+                <option value="marrakech-terracotta">Marrakech Terracotta</option>
+                <option value="ivory-brass">Ivory Brass</option>
+                <option value="obsidian-cyan">Obsidian Cyan</option>
+              </select>
+              <label class="zl-sl">Angle <strong id="zl-angle-val">60°</strong><input id="zl-angle" type="range" min="35" max="80" value="60" /></label>
+              <button id="zl-dxf" class="pill" type="button">DXF</button>
+              <button id="zl-obj" class="pill" type="button">OBJ</button>
+              <button id="zl-glsl" class="pill pill-accent" type="button">GLSL</button>
+            </div>
+            <div id="zl-preview" class="wb-z-stage"></div>
+          </div>
+          <div class="wb-pane" id="wb-invoice" hidden>
+            <div class="wb-inputs">
+              <label>Seller<input id="inv-seller" type="text" value="Atlas Digital SARL" /></label>
+              <label>Buyer<input id="inv-buyer" type="text" value="Casablanca Tech SA" /></label>
+              <label>Description<input id="inv-desc" type="text" value="Intégration Kharta SDK" /></label>
+              <label>Unit HT (MAD)<input id="inv-ht" type="number" value="12000" /></label>
+              <label>Qty<input id="inv-qty" type="number" value="1" /></label>
+            </div>
+            <div class="ma-actions">
+              <button id="inv-generate" class="pill pill-accent" type="button">Generate Facture</button>
+              <button id="inv-download" class="pill" type="button">Download HTML</button>
+            </div>
+            <iframe id="inv-frame" class="wb-iframe" title="BiDi Invoice Preview"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" hidden></div>
+      <footer class="hud-attr">
+        Drag/Arrows pan · Wheel/+/− zoom · Pinch zoom · R fit · T 2D/3D · © OpenStreetMap (ODbL) · HCP RGPH 2024
+      </footer>
+    </div>
+    <script type="module" src="./dist/studio.js"></script>
+  </body>
+</html>

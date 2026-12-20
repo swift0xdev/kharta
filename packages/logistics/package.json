@@ -1,0 +1,24 @@
+{
+  "name": "@kharta/logistics",
+  "version": "0.6.0",
+  "description": "Browser-safe Moroccan parcel & COD logistics engine: shipping zones 1–4, customizable carrier rate cards, volumetric/billable weight & box selection, manifest export, highway corridors, and multi-stop TSP 2-opt route optimization.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/ma-directory": "0.6.0",
+    "@kharta/calendar-ma": "0.6.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

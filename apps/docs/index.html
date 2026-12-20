@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kharta v0.6 — Documentation Portal</title>
+    <style>
+      :root { --bg: #050811; --panel: #0c1426; --border: #1e2d4a; --text: #f1f5f9; --muted: #94a3b8; --cyan: #22d3ee; --green: #10b981; --crimson: #c1272d; --gold: #d4af37; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 24px 80px; }
+      .hero { border: 1px solid var(--border); background: radial-gradient(circle at top right, #102a52 0%, var(--panel) 60%); border-radius: 20px; padding: 42px; margin-bottom: 36px; }
+      .kicker { font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); }
+      h1 { font-size: 40px; margin-top: 8px; letter-spacing: -0.02em; }
+      h1 span { color: var(--gold); }
+      .lead { color: var(--muted); max-width: 720px; margin-top: 12px; font-size: 16px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 20px; }
+      .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+      .card h3 { font-family: ui-monospace, monospace; font-size: 13px; color: var(--cyan); margin-bottom: 6px; }
+      .card p { font-size: 13px; color: var(--muted); }
+      h2 { font-size: 22px; margin: 36px 0 12px; border-left: 4px solid var(--crimson); padding-left: 12px; }
+      pre { background: #02050c; border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; font-size: 12.5px; color: #a7f3d0; }
+      table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+      th, td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+      th { color: var(--gold); font-family: ui-monospace, monospace; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="hero">
+        <div class="kicker">KHARTA v0.6 · MOROCCO · 0 API KEYS · OFFLINE</div>
+        <h1>Kharta <span>خريطة</span></h1>
+        <p class="lead">
+          Full-territory Moroccan geospatial engine, RGPH 2024/2014 intelligence, Omni-Search &amp; Identifier Intelligence
+          (IAM/Orange/Inwi, banks/SWIFT, plates 1–89, CNIE series, airports/ports/rail/free zones), parcel logistics &amp; TSP,
+          Moroccan holiday SLA calendar, Zellige CAD/3D, OpenAPI 3.1 server, CLI, MCP (21 tools), and Python SDK.
+        </p>
+      </section>
+
+      <h2>Packages (34 Workspaces + Python SDK)</h2>
+      <div class="grid">
+        <div class="card"><h3>@kharta/ma-directory</h3><p>33 BAM banks/SWIFT, ANRT +212 IAM/Orange/Inwi blocks &amp; USSD, plates 1–89, 120+ CNIE series, 31 RC courts, airports, ports, rail, universities &amp; 25 industrial zones.</p></div>
+        <div class="card"><h3>@kharta/intel-lookup</h3><p>Browser-safe omni-classifier rendering rich human-readable cards, mixed-text scanner, CNDP masking, formula-safe CSV &amp; HTML dossiers.</p></div>
+        <div class="card"><h3>@kharta/logistics</h3><p>Shipping Zones 1–4, benchmark rate templates, volumetric weight/box picker, manifest CSV &amp; Nearest-Neighbor + 2-opt TSP optimizer.</p></div>
+        <div class="card"><h3>@kharta/calendar-ma</h3><p>Tabular Hijri ↔ Gregorian converter, 10 fixed national holidays (incl. Yennayer 14 Jan), estimated Islamic Eids &amp; COD payout scheduler.</p></div>
+        <div class="card"><h3>@kharta/sql-engine</h3><p>Zero-dep SQL engine over regions, provinces, communes, neighbourhoods, postcodes &amp; crosswalk with spatial/Arabizi UDFs.</p></div>
+        <div class="card"><h3>@kharta/nlp-darija</h3><p>Darija/Arabizi/Arabic/French/Tifinagh transliteration, code-switch detector, address parser &amp; COD intent classifier.</p></div>
+        <div class="card"><h3>@kharta/charts</h3><p>Zero-dep SVG chart library: bars, population pyramids, radar, COD waterfalls, scatter/Lorenz curves &amp; dashboards.</p></div>
+        <div class="card"><h3>@kharta/engine-2d</h3><p>High-DPI Canvas2D map engine with inertia pan/zoom, AR/FR/ZGH labels, Zellige fills, hexbins, KDE &amp; distance ruler.</p></div>
+        <div class="card"><h3>@kharta/core</h3><p>WGS84/Vincenty geodesy, Merchich LCC (EPSG:26191–26195), flat R-tree, ear-clipping with holes, and CRC32 `.khb` binary codec.</p></div>
+        <div class="card"><h3>@kharta/data</h3><p>12 regions, 75 provinces/prefectures, 1,502 communes, 41 arrondissements, and 1,445 Poste Maroc postcodes.</p></div>
+        <div class="card"><h3>@kharta/data-intel</h3><p>RGPH 2024/2014 indicators for 12 regions &amp; 83 provincial rows, 1,503 commune economy rows, 207 crosswalk rows, 10,471 neighbourhoods.</p></div>
+        <div class="card"><h3>@kharta/search</h3><p>Sub-ms offline geocoder: Arabic, French, Tifinagh, Arabizi, slang, postcodes, and typo tolerance.</p></div>
+        <div class="card"><h3>@kharta/spatial</h3><p>Vincenty direct, convex hulls, buffers, clipping, hexbins, KDE, K-means++, DBSCAN, Moran's I, Geary's C, Gi*, Gini, and LQ.</p></div>
+        <div class="card"><h3>@kharta/zellige</h3><p>6/8/10/12/16-fold Hankin star-rosette engine exporting SVG, CNC DXF R12, 3D OBJ, GLSL shaders, and CSS.</p></div>
+        <div class="card"><h3>@kharta/morocco-finance</h3><p>Integer-centime TVA, parameterized IR/CNSS/AMO/Auto-Entrepreneur engine, and COD unit-economics simulator.</p></div>
+        <div class="card"><h3>@kharta/rtl-pdf</h3><p>Zero-dep PDF 1.4 vector writer + print-exact BiDi Arabic/French/Tifinagh Moroccan Facture/Devis HTML templates.</p></div>
+        <div class="card"><h3>@kharta/ma-standards</h3><p>RIB mod-97, Moroccan IBAN, ICE 15-digit mod-97, CIN/CNIE, ANRT +212 phones, MAD wording, and Loi 09-08 PII vault.</p></div>
+        <div class="card"><h3>@kharta/formats</h3><p>WKT, KML 2.2, GPX 1.1, PostGIS SQL, TopoJSON v1 writer, GeoHash, Encoded Polyline, and Excel BOM CSV.</p></div>
+        <div class="card"><h3>@kharta/server</h3><p>Self-hosted OpenAPI 3.1 REST + `.khb` tile server with ETag/304, gzip, token-bucket limiter, and security headers.</p></div>
+        <div class="card"><h3>@kharta/proxy</h3><p>Reversible Loi 09-08 LLM reverse-proxy handling JSON &amp; split-chunk SSE streams + SHA-256 hash-chained audit logs.</p></div>
+      </div>
+
+      <h2>Quick Start</h2>
+      <pre>npm install
+npm run build
+npm test
+node apps/studio/serve.mjs          # Studio Map on http://127.0.0.1:4173
+node apps/intel-hub/serve.mjs       # Intel Hub Omni-Search on http://127.0.0.1:4177
+node apps/zellige-lab/serve.mjs     # Zellige Lab on http://127.0.0.1:4175
+node apps/explorer/serve.mjs        # RGPH 2024 Atlas on http://127.0.0.1:4176
+node packages/server/dist/bin.js    # OpenAPI 3.1 server on http://127.0.0.1:4321
+cd packages/python && uv run pytest -v</pre>
+
+      <h2>Data Licensing</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>Source</th><th>License</th></tr></thead>
+        <tbody>
+          <tr><td>Engine Source Code</td><td>swift0xdev (Yassine Fares)</td><td>MIT</td></tr>
+          <tr><td>Boundaries &amp; Adjacency</td><td>© OpenStreetMap contributors via pinned commit</td><td>ODbL v1.0</td></tr>
+          <tr><td>Postcodes &amp; Poste Quarters</td><td>Poste Maroc / data.gov.ma</td><td>ODbL v1.0</td></tr>
+          <tr><td>Census, Economy &amp; Housing</td><td>HCP RGPH 2024 / 2014</td><td>Public / MIT packaging</td></tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

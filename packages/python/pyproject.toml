@@ -1,0 +1,18 @@
+[project]
+name = "kharta-py"
+version = "0.1.0"
+description = "Zero-dependency Python 3.13 SDK for Kharta: decode CRC32-verified .khb Morocco layers, multilingual AR/FR/Tifinagh/Arabizi search, point-in-region lookup, and SVG export."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Yassine Fares (0xswift)", email = "yassinfaresgb@gmail.com" }]
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kharta"]

@@ -1,0 +1,20 @@
+{
+  "name": "@kharta/morocco-finance",
+  "version": "0.3.0",
+  "description": "Integer-centime decimal-safe Moroccan financial engine: TVA (0/7/10/14/20%), invoice totals, parameterized IR/CNSS/AMO/Auto-Entrepreneur rule engine, and COD e-commerce unit-economics simulator.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -1,0 +1,249 @@
+#!/usr/bin/env node
+/**
+ * Kharta v0.7 Unified Single-Port Suite Launcher.
+ * Serves Studio, Intel Hub, Zellige Lab, RGPH Explorer, Docs, shared /data & /intel packs,
+ * and proxies /v1/* to an embedded @kharta/server instance — all from http://127.0.0.1:4170
+ */
+import { createServer, request as httpRequest } from "node:http";
+import { readFile } from "node:fs/promises";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createKhartaServer } from "../packages/server/dist/index.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(__dirname, "..");
+const DATA_DIR = resolve(ROOT, "packages", "data", "data");
+const INTEL_DIR = resolve(ROOT, "packages", "data-intel", "data");
+const PORT = Number(process.env.PORT ?? 4170);
+const HOST = process.env.HOST ?? "127.0.0.1";
+
+const APPS = {
+  studio: resolve(ROOT, "apps", "studio"),
+  "intel-hub": resolve(ROOT, "apps", "intel-hub"),
+  "zellige-lab": resolve(ROOT, "apps", "zellige-lab"),
+  explorer: resolve(ROOT, "apps", "explorer"),
+};
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".khb": "application/octet-stream",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+};
+
+export function safeResolve(baseDir, rawRel) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(rawRel);
+  } catch {
+    return null;
+  }
+  const cleaned = decoded.replace(/^\/+/, "").replace(/\0/g, "");
+  const full = resolve(baseDir, cleaned);
+  if (full !== baseDir && !full.startsWith(baseDir + sep)) return null;
+  return full;
+}
+
+function rewriteAppLinks(html) {
+  return html
+    .replaceAll("http://127.0.0.1:4173", "/studio/")
+    .replaceAll("http://127.0.0.1:4177", "/intel-hub/")
+    .replaceAll("http://127.0.0.1:4175", "/zellige-lab/")
+    .replaceAll("http://127.0.0.1:4176", "/explorer/");
+}
+
+function launcherHtml(port) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kharta v0.7 — Unified Morocco Suite</title>
+  <style>
+    :root { --bg:#070e18; --card:#0f1b2b; --border:rgba(212,175,55,.28); --text:#f1f5f9; --muted:#94a3b8; --accent:#d4af37; --teal:#10b981; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Ebrima,sans-serif; background:radial-gradient(circle at top right, rgba(16,185,129,.12), transparent 42%), var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:28px; }
+    .wrap { width:min(960px,100%); }
+    .head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
+    h1 { font-size:28px; font-weight:800; letter-spacing:.03em; }
+    h1 .ar { color:var(--accent); margin-left:8px; }
+    .sub { color:var(--muted); font-size:13.5px; margin-top:4px; }
+    .badge { font-family:ui-monospace,monospace; font-size:11px; color:var(--teal); border:1px solid rgba(16,185,129,.45); padding:5px 10px; border-radius:999px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    a.card { text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; transition:transform .12s, border-color .15s; }
+    a.card:hover { transform:translateY(-2px); border-color:var(--accent); }
+    .tag { font-family:ui-monospace,monospace; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+    .card h2 { font-size:17px; }
+    .card p { color:var(--muted); font-size:12.5px; line-height:1.45; }
+    .api-row { margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; font-family:ui-monospace,monospace; font-size:12px; }
+    .api-row a { color:var(--teal); text-decoration:none; padding:6px 11px; border-radius:8px; border:1px solid rgba(16,185,129,.35); background:rgba(16,185,129,.08); }
+    .foot { margin-top:18px; font-size:11.5px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>KHARTA <span class="ar" dir="rtl">خريطة</span></h1>
+        <p class="sub">Unified Offline Morocco Geospatial, Identifier Intelligence &amp; Geometry Suite</p>
+      </div>
+      <span class="badge">v0.7 · 127.0.0.1:${port} · 0 API KEYS</span>
+    </div>
+    <div class="grid">
+      <a class="card" href="/studio/">
+        <span class="tag">2D / 3D WebGL2 Map</span>
+        <h2>Kharta Studio</h2>
+        <p>12 regions, 75 provinces, Zellige/Light themes, flow arcs, local CSV mapper, ID Checker &amp; Workbench.</p>
+      </a>
+      <a class="card" href="/intel-hub/">
+        <span class="tag">Omni-Lookup &amp; Registries</span>
+        <h2>Intel Hub v0.7</h2>
+        <p>IAM/Orange/Inwi telecom, plates (1–89), CNIE, banks/SWIFT, Text Scanner, Batch CSV &amp; shipping SLA.</p>
+      </a>
+      <a class="card" href="/explorer/">
+        <span class="tag">HCP RGPH 2024 Atlas</span>
+        <h2>RGPH Explorer</h2>
+        <p>12 regions, 83 provinces, paginated 1,503 communes, Gini Lorenz curve, radar &amp; CSV/JSON export.</p>
+      </a>
+      <a class="card" href="/zellige-lab/">
+        <span class="tag">Parametric CAD</span>
+        <h2>Zellige Lab</h2>
+        <p>6/8/10/12/16-fold Moroccan Hankin star-rosette designer with SVG, CSS URI, DXF, OBJ &amp; GLSL exports.</p>
+      </a>
+    </div>
+    <div class="api-row">
+      <a href="/v1/health">GET /v1/health</a>
+      <a href="/v1/openapi.json">GET /v1/openapi.json</a>
+      <a href="/v1/lookup/omni?q=0700123456">GET /v1/lookup/omni?q=0700123456</a>
+      <a href="/v1/directory/banks">GET /v1/directory/banks</a>
+    </div>
+    <p class="foot">100% local execution · Zero external API calls · CNDP Loi 09-08 safe</p>
+  </div>
+</body>
+</html>`;
+}
+
+export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
+  const apiServer = createKhartaServer({ host: "127.0.0.1", port: 0, maxRequestsPerMinute: 600 });
+  await new Promise((r) => apiServer.listen(0, "127.0.0.1", r));
+  const apiAddr = apiServer.address();
+  const apiPort = typeof apiAddr === "object" && apiAddr ? apiAddr.port : 4321;
+
+  const proxyApi = (req, res) => {
+    const proxyReq = httpRequest(
+      {
+        hostname: "127.0.0.1",
+        port: apiPort,
+        path: req.url,
+        method: req.method,
+        headers: req.headers,
+      },
+      (proxyRes) => {
+        res.writeHead(proxyRes.statusCode ?? 502, proxyRes.headers);
+        proxyRes.pipe(res);
+      }
+    );
+    proxyReq.on("error", () => {
+      res.writeHead(502, { "Content-Type": "application/json", "X-Content-Type-Options": "nosniff" });
+      res.end(JSON.stringify({ error: "API upstream unavailable" }));
+    });
+    req.pipe(proxyReq);
+  };
+
+  const server = createServer(async (req, res) => {
+    const urlPath = (req.url ?? "/").split("?")[0] ?? "/";
+
+    if (urlPath.startsWith("/v1/")) {
+      proxyApi(req, res);
+      return;
+    }
+
+    if (urlPath === "/") {
+      const html = launcherHtml(server.address()?.port ?? port);
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "X-Content-Type-Options": "nosniff",
+      });
+      res.end(html);
+      return;
+    }
+
+    // Redirect bare app paths without trailing slash so relative ./src & ./dist URLs resolve accurately
+    for (const appName of Object.keys(APPS)) {
+      if (urlPath === `/${appName}`) {
+        res.writeHead(302, { Location: `/${appName}/` });
+        res.end();
+        return;
+      }
+    }
+
+    let filePath = null;
+    let isAppHtml = false;
+
+    if (urlPath.startsWith("/data/")) {
+      filePath = safeResolve(DATA_DIR, urlPath.slice("/data/".length));
+    } else if (urlPath.startsWith("/intel/")) {
+      filePath = safeResolve(INTEL_DIR, urlPath.slice("/intel/".length));
+    } else {
+      const m = /^\/(studio|intel-hub|zellige-lab|explorer)\/(.*)$/.exec(urlPath);
+      if (m) {
+        const appDir = APPS[m[1]];
+        const rel = m[2] || "index.html";
+        filePath = safeResolve(appDir, rel);
+        isAppHtml = rel.endsWith(".html");
+      }
+    }
+
+    if (!filePath) {
+      res.writeHead(403, { "Content-Type": "text/plain", "X-Content-Type-Options": "nosniff" });
+      res.end("Forbidden");
+      return;
+    }
+
+    try {
+      const raw = await readFile(filePath);
+      const mime = MIME[extname(filePath)] ?? "application/octet-stream";
+      const body = isAppHtml ? Buffer.from(rewriteAppLinks(raw.toString("utf8")), "utf8") : raw;
+      res.writeHead(200, {
+        "Content-Type": mime,
+        "Cache-Control": "no-cache",
+        "X-Content-Type-Options": "nosniff",
+      });
+      res.end(body);
+    } catch {
+      res.writeHead(404, { "Content-Type": "text/plain", "X-Content-Type-Options": "nosniff" });
+      res.end("Not found");
+    }
+  });
+
+  await new Promise((r) => server.listen(port, host, r));
+  const actualPort = server.address()?.port ?? port;
+  return {
+    host,
+    port: actualPort,
+    close: async () => {
+      await Promise.all([
+        new Promise((r) => server.close(() => r())),
+        new Promise((r) => apiServer.close(() => r())),
+      ]);
+    },
+  };
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  startUnifiedServer().then(({ host, port }) => {
+    console.log(`[kharta:unified] v0.7 live at http://${host}:${port}`);
+    console.log(`  Studio:      http://${host}:${port}/studio/`);
+    console.log(`  Intel Hub:   http://${host}:${port}/intel-hub/`);
+    console.log(`  Explorer:    http://${host}:${port}/explorer/`);
+    console.log(`  Zellige Lab: http://${host}:${port}/zellige-lab/`);
+    console.log(`  REST API:    http://${host}:${port}/v1/openapi.json`);
+  });
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@kharta/testing-kit",
+  "version": "0.4.0",
+  "description": "Deterministic seeded test generators & property-based testing runner for Kharta: Moroccan COD orders, multi-script addresses, valid/invalid RIB/IBAN/ICE/CIN/+212 fixtures, GPS delivery tracks, broken GeoJSON mutators, and shrinking forAll runner.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

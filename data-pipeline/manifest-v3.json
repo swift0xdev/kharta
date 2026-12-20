@@ -1,0 +1,33 @@
+{
+  "pinnedCommit": "4ec363333fea43e712820e20f59532bac5df0b07",
+  "assets": [
+    {
+      "path": "data/v1/indicators/provinces.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/indicators/provinces.json",
+      "license": "HCP-2024/MIT",
+      "bytes": 1229188,
+      "sha256": "47cd58bb08aef20d498f78ea1e1e430068cd62eab7dfda63a44d9f89b115a525"
+    },
+    {
+      "path": "data/v1/economy/communes.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/economy/communes.json",
+      "license": "HCP-2024/MIT",
+      "bytes": 706679,
+      "sha256": "56a9386d959e4178382b96fc8eef36589049ecdd9e9f10a67a8a8b04d8960a85"
+    },
+    {
+      "path": "data/v1/housing/communes.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/housing/communes.json",
+      "license": "HCP-2024/MIT",
+      "bytes": 449831,
+      "sha256": "29e7d06940d36d668dd3048bd504838b6857c1ac69deb9a4e1e9ea6fdf0b10b1"
+    },
+    {
+      "path": "data/v1/indicators/fields.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/indicators/fields.json",
+      "license": "HCP-2024/MIT",
+      "bytes": 57452,
+      "sha256": "4154aa166c1ae1a6570363051492c6107761b4581978d0bdfa7b226f5a9c2dde"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@kharta/react",
+  "version": "0.1.0",
+  "description": "Drop-in React 18/19 bindings for Kharta: SSR-safe SVG + automatic WebGL2 3D upgrade (<KhartaMap />).",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/renderer-svg": "0.1.0",
+    "@kharta/renderer-gl": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

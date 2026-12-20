@@ -1,0 +1,23 @@
+{
+  "name": "@kharta/proxy",
+  "version": "0.3.0",
+  "description": "Reversible CNDP Loi 09-08 LLM privacy reverse-proxy: tokenizes Moroccan PII (RIB, IBAN, ICE, CIN, +212, email) outbound, re-hydrates JSON and split-chunk SSE streams inbound, and writes SHA-256 hash-chained audit records with zero raw PII stored.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/ma-standards": "0.2.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

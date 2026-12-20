@@ -1,0 +1,186 @@
+{
+  "schema": "kharta-manifest-v1",
+  "upstreamRepo": "https://github.com/zkousama/morocco-communes",
+  "pinnedCommit": "4ec363333fea43e712820e20f59532bac5df0b07",
+  "fetchedAt": "2026-12-20T01:50:39.927Z",
+  "totalFiles": 22,
+  "totalBytes": 4467483,
+  "assets": [
+    {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/LICENSE",
+      "category": "license",
+      "license": "MIT",
+      "bytes": 1071,
+      "sha256": "eedd9c724514b52bc81dd4ab74f9c2590d7df6ca7e43e08802254e5b28ed8fd2"
+    },
+    {
+      "path": "data/v1/geometry/LICENSE",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/LICENSE",
+      "category": "license",
+      "license": "ODbL-1.0",
+      "bytes": 488,
+      "sha256": "4f4bf6b6c9b459481be2585e05f87cd5d346084d35e145a7aae5efaf18799ecb"
+    },
+    {
+      "path": "data/v1/attributes/regions.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/attributes/regions.json",
+      "category": "attributes",
+      "license": "HCP-2024/MIT",
+      "bytes": 5312,
+      "sha256": "d7c85e21a2705c8c380091c9e86542eea7294eb3f74b85c7b887f0581ca719bb"
+    },
+    {
+      "path": "data/v1/attributes/provinces.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/attributes/provinces.json",
+      "category": "attributes",
+      "license": "HCP-2024/MIT",
+      "bytes": 39474,
+      "sha256": "6605a803adf8a32543168d40e5c44e6e7f937c3b91531c6f3891840eeab590c6"
+    },
+    {
+      "path": "data/v1/attributes/communes.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/attributes/communes.json",
+      "category": "attributes",
+      "license": "HCP-2024/MIT+ODbL-fields",
+      "bytes": 1753991,
+      "sha256": "a8840149a21d582af918893a84a85feb04c7acc6bc97e76e8f3738d5d1cd173b"
+    },
+    {
+      "path": "data/v1/attributes/cercles.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/attributes/cercles.json",
+      "category": "attributes",
+      "license": "HCP-2024/MIT",
+      "bytes": 97285,
+      "sha256": "38c79484f7ce4616168c70bb7e887d40bda4542e6745a8b02c1166336a3736b0"
+    },
+    {
+      "path": "data/v1/attributes/arrondissements.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/attributes/arrondissements.json",
+      "category": "attributes",
+      "license": "HCP-2024/MIT+ODbL-fields",
+      "bytes": 32978,
+      "sha256": "296b9f03348c057702ad5d6a1e0cda6716a080014050a55fcb4a79c92374d6c6"
+    },
+    {
+      "path": "data/v1/geometry/adjacency.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/adjacency.json",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 343133,
+      "sha256": "1520ac8b79a24dc82b174f36cbae89b057212a6b82a68319905a345130213217"
+    },
+    {
+      "path": "data/v1/geometry/arrondissements.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/arrondissements.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 59237,
+      "sha256": "bb8ba60f8582c3d8b9e0a39e6f54e8508ba211fda93e509cabc7baa5a840d5d7"
+    },
+    {
+      "path": "api/data/postcodes.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/api/data/postcodes.json",
+      "category": "postcodes",
+      "license": "ODbL-1.0",
+      "bytes": 167432,
+      "sha256": "09866bea5f5e7fa629e6f16a689e996914a7aeffb4119361f8e59d0c5bddcd46"
+    },
+    {
+      "path": "data/v1/geometry/01.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/01.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 281987,
+      "sha256": "b87f93b717d223c1643f6047bd3c64842ad9a37f3704d5920ec94b252458e995"
+    },
+    {
+      "path": "data/v1/geometry/02.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/02.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 259863,
+      "sha256": "954f069af0bf24ed78e35a30ed7b1761b3f56c737c949d474680d08fbe2eb85d"
+    },
+    {
+      "path": "data/v1/geometry/03.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/03.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 196606,
+      "sha256": "3f6579e2be9aa4c17484c5e085e615f748978099cf6f315da7c5b6492ab89263"
+    },
+    {
+      "path": "data/v1/geometry/04.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/04.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 169561,
+      "sha256": "8bbf0bf0b80505b379c3e241d466711099b676dd58409bd55b49ec88e1e192bc"
+    },
+    {
+      "path": "data/v1/geometry/05.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/05.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 92326,
+      "sha256": "502de8304c7af333f16fdab326e69f16eda328907f0f8764bc0b405f2cf2ffa3"
+    },
+    {
+      "path": "data/v1/geometry/06.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/06.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 172208,
+      "sha256": "f3627bc9543d1669bb5abfa453fc7a50ae73473984d68af0bc5211ad5e72c31b"
+    },
+    {
+      "path": "data/v1/geometry/07.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/07.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 222847,
+      "sha256": "1d29fe92b8b348f5575e8143e1affc9a3a54afa0a3b210fb88efd0d2310b5b8a"
+    },
+    {
+      "path": "data/v1/geometry/08.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/08.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 87701,
+      "sha256": "7e37f59b0eb7a06713e110973247d34de5e63c24eb6100d5aedef4aaca13ae10"
+    },
+    {
+      "path": "data/v1/geometry/09.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/09.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 148610,
+      "sha256": "2cc36ab5d23a17c83fcb8266f36e6ad98b9bdd53679bda992c706d1e23637c5b"
+    },
+    {
+      "path": "data/v1/geometry/10.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/10.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 65237,
+      "sha256": "8e73e58dd493051bdb3558415a0b1418d0ab734e8d3c6354ea08ccfbc6916a8a"
+    },
+    {
+      "path": "data/v1/geometry/11.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/11.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 107004,
+      "sha256": "7abab30c1723e3833b1916e70719f496fc0d98cbc64ccc72f3a4fd5471611026"
+    },
+    {
+      "path": "data/v1/geometry/12.topojson",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/geometry/12.topojson",
+      "category": "geometry",
+      "license": "ODbL-1.0",
+      "bytes": 163132,
+      "sha256": "43eff1027bbad67ace5c367a80e9bbf7d23bdbf85addbdb3af94705e38467059"
+    }
+  ]
+}

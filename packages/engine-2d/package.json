@@ -1,0 +1,24 @@
+{
+  "name": "@kharta/engine-2d",
+  "version": "0.4.0",
+  "description": "High-DPI HTML5 Canvas2D interactive cartographic map engine for Kharta: inertia pan/zoom camera, flyTo easing, collision-culled AR/FR/ZGH labels, choropleth, Zellige patterns, animated flow arcs, KDE heatmaps, hexbin overlay, compass/scalebar/mini-map HUD, and interactive distance/area ruler.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/zellige": "0.3.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@kharta/explorer",
+  "version": "0.4.0",
+  "description": "Standalone RGPH 2024 Morocco Census & Language Atlas web application powered by @kharta/charts and verified HCP 2024 data.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "bun build src/main.ts --outfile dist/explorer.js --target browser --minify",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "@kharta/charts": "0.4.0"
+  }
+}

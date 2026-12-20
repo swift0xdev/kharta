@@ -1,0 +1,29 @@
+{
+  "name": "@kharta/studio",
+  "version": "0.1.0",
+  "description": "Kharta Studio — interactive 2D/3D WebGL2 Morocco geospatial explorer, local CSV drag-drop mapper, AR/FR/Tifinagh/Arabizi Ctrl+K search, and 1-click export.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "bun build src/main.ts --outfile dist/studio.js --target browser --minify",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/data": "0.1.0",
+    "@kharta/spatial": "0.2.0",
+    "@kharta/formats": "0.2.0",
+    "@kharta/ma-standards": "0.2.0",
+    "@kharta/ma-directory": "0.6.0",
+    "@kharta/intel-lookup": "0.6.0",
+    "@kharta/morocco-finance": "0.3.0",
+    "@kharta/rtl-pdf": "0.3.0",
+    "@kharta/zellige": "0.3.0",
+    "@kharta/charts": "0.4.0",
+    "@kharta/nlp-darija": "0.4.0",
+    "@kharta/renderer-svg": "0.1.0",
+    "@kharta/renderer-gl": "0.1.0",
+    "@kharta/search": "0.1.0"
+  }
+}

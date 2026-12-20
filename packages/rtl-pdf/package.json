@@ -1,0 +1,24 @@
+{
+  "name": "@kharta/rtl-pdf",
+  "version": "0.3.0",
+  "description": "Zero-dependency Moroccan Facture / Devis / Regional Report engine: pure PDF 1.4 vector writer + print-exact BiDi Arabic/French/Tifinagh HTML/CSS templates with ICE, IF, RC, RIB, TVA, and legal French wording.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/ma-standards": "0.2.0",
+    "@kharta/morocco-finance": "0.3.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

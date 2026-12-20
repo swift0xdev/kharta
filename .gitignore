@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.log
+.ag_buf.txt
+.DS_Store
+Thumbs.db
+data-pipeline/raw/
+packages/python/.venv/
+packages/python/**/__pycache__/
+packages/python/.pytest_cache/
+apps/studio/.vite/

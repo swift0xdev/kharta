@@ -1,0 +1,20 @@
+{
+  "name": "@kharta/ma-directory",
+  "version": "0.6.0",
+  "description": "Zero-dependency browser-safe offline Moroccan public reference directory: Bank Al-Maghrib codes & SWIFT/BIC, ANRT +212 telecom operator prefix tables (IAM/Orange/Inwi), vehicle plate codes (1-89), complete CNIE series registry, RC courts, airports, ports, ONCF stations, universities & public institutions.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

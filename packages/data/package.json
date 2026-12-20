@@ -1,0 +1,24 @@
+{
+  "name": "@kharta/data",
+  "version": "0.1.0",
+  "description": "Verified Morocco administrative data bundle (12 regions, 75 provinces/prefectures, 1,502 communes, 41 arrondissements, 1,445 postcodes) in compact CRC32-verified .khb binary format. Geometry © OpenStreetMap contributors (ODbL v1.0), attributes HCP RGPH 2024.",
+  "type": "module",
+  "license": "ODbL-1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./data/*": "./data/*"
+  },
+  "files": ["dist", "data"],
+  "dependencies": {
+    "@kharta/core": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

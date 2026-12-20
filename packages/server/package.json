@@ -1,0 +1,42 @@
+{
+  "name": "@kharta/server",
+  "version": "0.3.0",
+  "description": "Zero-dependency self-hosted HTTP/REST, .khb tile, Zellige, and OpenAPI 3.1 server for Kharta with ETag caching, gzip compression, rate limiting, and security headers.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "kharta-server": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/data": "0.1.0",
+    "@kharta/data-intel": "0.2.0",
+    "@kharta/search": "0.1.0",
+    "@kharta/routing": "0.1.0",
+    "@kharta/spatial": "0.2.0",
+    "@kharta/ma-standards": "0.2.0",
+    "@kharta/ma-directory": "0.6.0",
+    "@kharta/intel-lookup": "0.6.0",
+    "@kharta/logistics": "0.6.0",
+    "@kharta/calendar-ma": "0.6.0",
+    "@kharta/morocco-finance": "0.3.0",
+    "@kharta/zellige": "0.3.0",
+    "@kharta/sql-engine": "0.4.0",
+    "@kharta/nlp-darija": "0.4.0",
+    "@kharta/charts": "0.4.0",
+    "@kharta/renderer-svg": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

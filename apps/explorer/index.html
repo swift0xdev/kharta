@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kharta Census Explorer — RGPH 2024 Morocco Atlas</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>KHARTA EXPLORER <span class="ar" dir="rtl">أطلس الإحصاء 2024</span></h1>
+        <p>12 Regions · 83 Provinces &amp; Prefectures · 1,503 Communes · Offline Verified HCP RGPH 2024</p>
+      </div>
+      <div class="actions">
+        <a href="http://127.0.0.1:4173" class="btn nav-link" data-app="studio">Studio</a>
+        <a href="http://127.0.0.1:4177" class="btn nav-link" data-app="intel-hub">Intel Hub</a>
+        <a href="http://127.0.0.1:4175" class="btn nav-link" data-app="zellige-lab">Zellige Lab</a>
+        <button id="tab-regions" class="tab active">Regions (12)</button>
+        <button id="tab-provinces" class="tab">Provinces (83)</button>
+        <button id="tab-communes" class="tab">Communes (1,503)</button>
+        <button id="btn-export-csv" class="btn">Export CSV</button>
+        <button id="btn-export-json" class="btn btn-accent">Export JSON</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="kpis" class="kpi-row"></section>
+
+      <section class="controls">
+        <input id="search" type="search" placeholder="Search FR / AR / code (e.g. Casablanca, الدار البيضاء, Dakhla, 12)..." />
+        <select id="metric">
+          <option value="population2024">Population 2024</option>
+          <option value="growthPct">Growth 2014→2024 (%)</option>
+          <option value="businesses">Businesses</option>
+          <option value="jobs">Jobs</option>
+          <option value="unemploymentRate">Unemployment (%)</option>
+          <option value="illiteracyRate10Plus">Illiteracy 10+ (%)</option>
+          <option value="deficitRate">Housing Deficit (%)</option>
+          <option value="darija">Darija (%)</option>
+          <option value="tachelhit">Tachelhit (%)</option>
+          <option value="tamazight">Tamazight (%)</option>
+          <option value="tarifit">Tarifit (%)</option>
+          <option value="hassania">Hassaniya (%)</option>
+        </select>
+        <select id="cmp-a" aria-label="Compare region A"></select>
+        <select id="cmp-b" aria-label="Compare region B"></select>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card" id="chart-bar"></div>
+        <div class="card" id="chart-radar"></div>
+        <div class="card" id="chart-donut"></div>
+        <div class="card" id="chart-lorenz"></div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-head">
+          <strong id="table-title">Loading verified RGPH 2024 rows...</strong>
+          <span id="table-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div id="table-pager" class="table-pager" hidden>
+          <button id="btn-load-more" class="btn btn-accent" type="button">Load 200 more</button>
+          <button id="btn-show-all" class="btn" type="button">Show all matching</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./dist/explorer.js"></script>
+  </body>
+</html>

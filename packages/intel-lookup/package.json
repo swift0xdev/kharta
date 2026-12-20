@@ -1,0 +1,26 @@
+{
+  "name": "@kharta/intel-lookup",
+  "version": "0.6.0",
+  "description": "Unified browser-safe Moroccan omni-search & identifier intelligence engine: auto-classifies phones (IAM/Orange/Inwi), RIB/IBAN (SWIFT/BIC), ICE, CIN/CNIE, vehicle plates (1-89), postcodes, GPS coords, airports, ports, rail stations, universities, regulators & mixed texts into human-readable cards.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/ma-standards": "0.2.0",
+    "@kharta/ma-directory": "0.6.0",
+    "@kharta/nlp-darija": "0.4.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

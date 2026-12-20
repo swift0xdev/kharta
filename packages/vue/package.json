@@ -1,0 +1,28 @@
+{
+  "name": "@kharta/vue",
+  "version": "0.1.0",
+  "description": "Vue 3 bindings for Kharta Morocco maps (SSR SVG + WebGL2 3D).",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "peerDependencies": {
+    "vue": ">=3.3.0"
+  },
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/renderer-svg": "0.1.0",
+    "@kharta/renderer-gl": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "kharta-intel-manifest-v1",
+  "pinnedCommit": "4ec363333fea43e712820e20f59532bac5df0b07",
+  "fetchedAt": "2026-12-20T02:09:16.461Z",
+  "totalBytes": 1247068,
+  "assets": [
+    {
+      "path": "data/v1/economy/national.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/economy/national.json",
+      "category": "economy",
+      "license": "HCP-2024/MIT",
+      "bytes": 526,
+      "sha256": "7c4a0f7cbaa7f986ee0f6dbe199ee1f675e313b1b4a53fd13d276f33a842c9c6"
+    },
+    {
+      "path": "data/v1/economy/regions.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/economy/regions.json",
+      "category": "economy",
+      "license": "HCP-2024/MIT",
+      "bytes": 6276,
+      "sha256": "69799b774e14047f27ec867efbda877f59b6db411b15af22877994b2a129a802"
+    },
+    {
+      "path": "data/v1/economy/provinces.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/economy/provinces.json",
+      "category": "economy",
+      "license": "HCP-2024/MIT",
+      "bytes": 41208,
+      "sha256": "6e06c0b3647f1b91b847d81658dc378fb9a0efcdccbc33f8043931d2b5396f95"
+    },
+    {
+      "path": "data/v1/housing/national.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/housing/national.json",
+      "category": "housing",
+      "license": "HCP-2024/MIT",
+      "bytes": 1182,
+      "sha256": "5b47b19130fdc78659a247e1eafc602837a65dfdd6366e31d6ff60ee430a18cc"
+    },
+    {
+      "path": "data/v1/housing/regions.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/housing/regions.json",
+      "category": "housing",
+      "license": "HCP-2024/MIT",
+      "bytes": 14439,
+      "sha256": "4d9eb44f67f129cd6ac8e12a2d192af2666ce0702cf448a7f412a475df63363e"
+    },
+    {
+      "path": "data/v1/housing/provinces.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/housing/provinces.json",
+      "category": "housing",
+      "license": "HCP-2024/MIT",
+      "bytes": 98698,
+      "sha256": "6adbf97dfd85b6f0e326aacfc4bb22a51c692eefddfc5ac60159b405a98be836"
+    },
+    {
+      "path": "data/v1/indicators/national.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/indicators/national.json",
+      "category": "indicators-2024",
+      "license": "HCP-2024/MIT",
+      "bytes": 15691,
+      "sha256": "ea4163deadcd26b254bc7d143194402a25a2a3265e9168e9b202a3effcd769c2"
+    },
+    {
+      "path": "data/v1/indicators/regions.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/indicators/regions.json",
+      "category": "indicators-2024",
+      "license": "HCP-2024/MIT",
+      "bytes": 186311,
+      "sha256": "33a0e0e5ec5b3d4087f2de9cc9bf97dcbc51de48ad6d7b80efa932a4f6e1e911"
+    },
+    {
+      "path": "data/v1/indicators/2014/national.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/indicators/2014/national.json",
+      "category": "indicators-2014",
+      "license": "HCP-2014/MIT",
+      "bytes": 24923,
+      "sha256": "777d5d1d90fb4436f2b4fcbd3de555eff4161876efd48efe9db41db76d5ca72c"
+    },
+    {
+      "path": "data/v1/indicators/2014/regions.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/indicators/2014/regions.json",
+      "category": "indicators-2014",
+      "license": "HCP-2014/MIT",
+      "bytes": 297918,
+      "sha256": "0ea79869b141b97962b0e5a6e8a75318f8d39a9753227f2557965b439ed9d82b"
+    },
+    {
+      "path": "data/v1/crosswalk/2014-2024.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/data/v1/crosswalk/2014-2024.json",
+      "category": "crosswalk",
+      "license": "HCP/MIT",
+      "bytes": 103306,
+      "sha256": "558a80da20e0f3e22072c21c12b4e1a9cf2bbb16f8c5bcd9a98e764951568308"
+    },
+    {
+      "path": "api/data/neighbourhoods.json",
+      "url": "https://raw.githubusercontent.com/zkousama/morocco-communes/4ec363333fea43e712820e20f59532bac5df0b07/api/data/neighbourhoods.json",
+      "category": "neighbourhoods",
+      "license": "ODbL-1.0",
+      "bytes": 456590,
+      "sha256": "0e75b68558be76bb57bda6a89397c15c6fda72130ad9f1a2408ab653dfaa8de5"
+    }
+  ]
+}

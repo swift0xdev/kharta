@@ -1,0 +1,26 @@
+{
+  "name": "@kharta/sql-engine",
+  "version": "0.4.0",
+  "description": "Zero-dependency in-memory SQL parser, AST, and geospatial query executor for Morocco datasets (SELECT, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT, spatial ST_* predicates, JSON/CSV/Markdown formatters).",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/data": "0.1.0",
+    "@kharta/data-intel": "0.2.0",
+    "@kharta/formats": "0.2.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

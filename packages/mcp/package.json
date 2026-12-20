@@ -1,0 +1,35 @@
+{
+  "name": "@kharta/mcp",
+  "version": "0.1.0",
+  "description": "Zero-dependency stdio MCP server exposing Kharta Morocco geocoding, spatial lookup, offline routing, GeoJSON auditing, and SSR SVG rendering to AI agents.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "kharta-mcp": "./dist/server.js"
+  },
+  "main": "./dist/server.js",
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/data": "0.1.0",
+    "@kharta/data-intel": "0.2.0",
+    "@kharta/search": "0.1.0",
+    "@kharta/routing": "0.1.0",
+    "@kharta/spatial": "0.2.0",
+    "@kharta/formats": "0.2.0",
+    "@kharta/ma-standards": "0.2.0",
+    "@kharta/ma-directory": "0.6.0",
+    "@kharta/intel-lookup": "0.6.0",
+    "@kharta/logistics": "0.6.0",
+    "@kharta/calendar-ma": "0.6.0",
+    "@kharta/morocco-finance": "0.3.0",
+    "@kharta/sql-engine": "0.4.0",
+    "@kharta/nlp-darija": "0.4.0",
+    "@kharta/renderer-svg": "0.1.0",
+    "@kharta/geo-audit": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

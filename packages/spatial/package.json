@@ -1,0 +1,23 @@
+{
+  "name": "@kharta/spatial",
+  "version": "0.2.0",
+  "description": "Zero-dependency offline spatial analytics engine: Vincenty direct, convex/concave hulls, geodesic buffers, Sutherland-Hodgman clipping, hexbin & KDE grids, K-means++/DBSCAN clustering, Moran's I, Geary's C, Getis-Ord Gi* hotspots, Gini, and Spearman correlation.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

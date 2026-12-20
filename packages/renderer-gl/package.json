@@ -1,0 +1,24 @@
+{
+  "name": "@kharta/renderer-gl",
+  "version": "0.1.0",
+  "description": "Zero-dependency 60 FPS WebGL2 2D/3D map engine for Morocco: extruded regions/provinces, smooth 2D↔3D morphing, offscreen GPU color-ID picking, animated great-circle flow arcs, inertia camera, and SVG fallback detection.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/renderer-svg": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
