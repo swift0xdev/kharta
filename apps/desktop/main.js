@@ -70,7 +70,9 @@ function getRuntimeDir() {
 }
 
 function getIconPath(file) {
-  return path.join(__dirname, "build", file);
+  const p = path.join(__dirname, "build", file);
+  if (existsSync(p)) return p;
+  return path.join(__dirname, "build", "icon.png");
 }
 
 function sendSplashStage(text, pct) {
@@ -285,18 +287,21 @@ async function boot() {
     if (isAllowedExternal(rawUrl)) shell.openExternal(rawUrl);
   });
 
+  const revealMain = () => {
+    if (mainWin && !mainWin.isDestroyed()) {
+      if (!mainWin.isVisible()) mainWin.show();
+      mainWin.focus();
+    }
+    if (splashWin && !splashWin.isDestroyed()) {
+      splashWin.close();
+      splashWin = null;
+    }
+  };
+  const fallbackTimer = setTimeout(revealMain, 3200);
   appView.webContents.once("did-finish-load", () => {
+    clearTimeout(fallbackTimer);
     sendSplashStage("Ready.", 100);
-    setTimeout(() => {
-      if (mainWin && !mainWin.isDestroyed()) {
-        mainWin.show();
-        mainWin.focus();
-      }
-      if (splashWin && !splashWin.isDestroyed()) {
-        splashWin.close();
-        splashWin = null;
-      }
-    }, 320);
+    setTimeout(revealMain, 300);
   });
 
   setupTray();
