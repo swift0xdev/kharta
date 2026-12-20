@@ -87,6 +87,11 @@ jobs:
         shell: bash
         working-directory: apps/desktop/release
         run: |
+          if [ "${{ matrix.target }}" = "win" ]; then
+            test -f "win-unpacked/resources/runtime/node_modules/@kharta/core/dist/index.js"
+          else
+            test -f "mac-arm64/Kharta.app/Contents/Resources/runtime/node_modules/@kharta/core/dist/index.js"
+          fi
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum *.exe *.dmg *.zip 2>/dev/null > "SHA256SUMS-${{ matrix.target }}.txt" || true
           else

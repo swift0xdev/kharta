@@ -9,7 +9,7 @@
 *Every map library gets Morocco wrong. Kharta gets every region, border, province, commune, script, census metric, Moroccan standard, and pixel right — 100% offline, zero API keys, sub-millisecond.*
 
 [![Made in Morocco](https://img.shields.io/badge/Made%20in-Morocco%20%F0%9F%87%B2%F0%9F%87%A6-060c16?style=for-the-badge&labelColor=000000&color=C1272D)](https://github.com/swift0xdev/kharta)
-[![Version v0.9](https://img.shields.io/badge/Release-v0.9.0-060c16?style=for-the-badge&labelColor=000000&color=D4AF37)](#desktop-install-windows--macos)
+[![Version v0.9](https://img.shields.io/badge/Release-v0.9.1-060c16?style=for-the-badge&labelColor=000000&color=D4AF37)](#desktop-install-windows--macos)
 [![Windows Setup](https://img.shields.io/badge/Windows-Setup.exe-060c16?style=for-the-badge&labelColor=000000&color=0EA5E9)](https://github.com/swift0xdev/kharta/releases/latest)
 [![macOS DMG](https://img.shields.io/badge/macOS-.dmg%20arm64%20%7C%20x64-060c16?style=for-the-badge&labelColor=000000&color=10B981)](https://github.com/swift0xdev/kharta/releases/latest)
 [![License MIT + ODbL](https://img.shields.io/badge/Code-MIT%20%7C%20Data-ODbL--1.0-060c16?style=for-the-badge&labelColor=000000&color=006233)](ATTRIBUTION.md)
@@ -41,10 +41,10 @@ Download prebuilt, **100% offline** desktop installers from [**GitHub Releases**
 
 | Platform | Artifact | Notes |
 | --- | --- | --- |
-| **Windows 10/11 (x64)** | `Kharta-Setup-0.9.0-x64.exe` | Branded NSIS installer · Desktop & Start Menu shortcuts · uninstaller |
-| **Windows Portable** | `Kharta-Portable-0.9.0-x64.exe` | Run straight from USB or Desktop without installing |
-| **macOS Apple Silicon** | `Kharta-0.9.0-arm64.dmg` | Built via GitHub Actions `macos-latest` (`release.yml`) |
-| **macOS Intel** | `Kharta-0.9.0-x64.dmg` | Built via GitHub Actions `macos-latest` (`release.yml`) |
+| **Windows 10/11 (x64)** | `Kharta-Setup-0.9.1-x64.exe` | Branded NSIS installer · Desktop & Start Menu shortcuts · uninstaller |
+| **Windows Portable** | `Kharta-Portable-0.9.1-x64.exe` | Run straight from USB or Desktop without installing |
+| **macOS Apple Silicon** | `Kharta-0.9.1-arm64.dmg` | Built via GitHub Actions `macos-latest` (`release.yml`) |
+| **macOS Intel** | `Kharta-0.9.1-x64.dmg` | Built via GitHub Actions `macos-latest` (`release.yml`) |
 
 **Desktop Features:** custom frameless Moroccan-Zellige titlebar across all 6 apps + `/v1/docs`, animated khatam splash screen, system tray menu, single-instance lock, ephemeral `127.0.0.1:0` local engine (zero exposed ports), **`Ctrl/Cmd+1..6`** app switch shortcuts, **`Ctrl/Cmd+K`** Quick Jump command palette, and SHA-256 checksums attached to every release.
 

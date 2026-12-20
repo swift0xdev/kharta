@@ -4,6 +4,7 @@ const {
   app,
   BaseWindow,
   BrowserWindow,
+  dialog,
   ipcMain,
   Menu,
   nativeImage,
@@ -312,6 +313,11 @@ async function boot() {
 app.whenReady().then(boot).catch((err) => {
   console.error("[kharta:desktop] Boot failure:", err);
   if (splashWin && !splashWin.isDestroyed()) splashWin.close();
+  try {
+    dialog.showErrorBox("Kharta failed to start", err instanceof Error ? err.message : String(err));
+  } catch {
+    // ignore headless dialog failure
+  }
   isQuitting = true;
   app.quit();
 });

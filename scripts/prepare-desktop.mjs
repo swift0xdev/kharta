@@ -76,21 +76,22 @@ async function main() {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(join(OUT, "scripts"), { recursive: true });
   await mkdir(join(OUT, "packages", "server"), { recursive: true });
-  await mkdir(join(OUT, "node_modules", "@kharta"), { recursive: true });
+  await mkdir(join(OUT, "vendor-kharta"), { recursive: true });
 
   await writeFile(
     join(OUT, "package.json"),
-    JSON.stringify({ name: "kharta-desktop-runtime", version: "0.9.0", private: true, type: "module" }, null, 2)
+    JSON.stringify({ name: "kharta-desktop-runtime", version: "0.9.1", private: true, type: "module" }, null, 2)
   );
 
   // 1. Unified server launcher
   await cp(join(ROOT, "scripts", "serve-all.mjs"), join(OUT, "scripts", "serve-all.mjs"));
 
   // 2. Internal @kharta/* dependency closure for @kharta/server
+  // Staged under vendor-kharta (not node_modules) so electron-builder never strips it during extraResources copy.
   const closure = await resolveInternalClosure("@kharta/server");
   console.log(`[prepare-desktop] Staging ${closure.length} @kharta/* runtime packages...`);
   for (const pkg of closure) {
-    const dest = join(OUT, "node_modules", "@kharta", pkg.folder);
+    const dest = join(OUT, "vendor-kharta", pkg.folder);
     await mkdir(dest, { recursive: true });
     await cp(join(pkg.dir, "package.json"), join(dest, "package.json"));
     if (existsSync(join(pkg.dir, "dist"))) {
