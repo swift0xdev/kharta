@@ -19,11 +19,11 @@ afterAll(async () => {
 });
 
 describe("Kharta v0.6 REST API", () => {
-  test("OpenAPI reports 0.8.0 and includes v0.6 paths", async () => {
+  test("OpenAPI reports 1.0.1 and includes v0.6 paths", async () => {
     const res = await fetch(`${baseUrl}/v1/openapi.json`);
     expect(res.status).toBe(200);
     const spec = (await res.json()) as { info: { version: string }; paths: Record<string, unknown> };
-    expect(spec.info.version).toBe("0.8.0");
+    expect(spec.info.version).toBe("1.0.1");
     expect(spec.paths["/v1/lookup/omni"]).toBeDefined();
     expect(spec.paths["/v1/directory/telecom"]).toBeDefined();
     expect(spec.paths["/v1/logistics/quote"]).toBeDefined();

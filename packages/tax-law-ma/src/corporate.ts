@@ -135,12 +135,12 @@ export function computeAutoEntrepreneurTax(input: AutoEntrepreneurInput): AutoEn
   const alerts: string[] = [];
   if (annual > cap) {
     alerts.push(
-      `Revenue (${roundMad(annual)} MAD) exceeds the ${cap.toLocaleString()} MAD Auto-Entrepreneur ceiling — plan SARL AU / SAS migration if repeated.`
+      `Revenue (${roundMad(annual).toLocaleString("en-US")} MAD) exceeds the ${cap.toLocaleString("en-US")} MAD Auto-Entrepreneur ceiling — plan SARL AU / SAS migration if repeated.`
     );
   }
   if (excess > 0) {
     alerts.push(
-      `Single-client revenue exceeds ${rule.singleClientAnnualCapMad.toLocaleString()} MAD: excess ${roundMad(excess)} MAD triggers ${rule.singleClientExcessWhtPct}% source withholding (LF 2023+ rule).`
+      `Single-client revenue exceeds ${rule.singleClientAnnualCapMad.toLocaleString("en-US")} MAD: excess ${roundMad(excess).toLocaleString("en-US")} MAD triggers ${rule.singleClientExcessWhtPct}% source withholding (LF 2023+ rule).`
     );
   }
   if (annual === 0) {

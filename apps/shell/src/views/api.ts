@@ -24,6 +24,11 @@ const DEFAULT_SAMPLES: Readonly<Record<string, string>> = {
   "/v1/lookup/omni": "/v1/lookup/omni?q=0700123456",
 };
 
+const POST_SAMPLES: Readonly<Record<string, string>> = {
+  "/v1/pii/redact": JSON.stringify({ text: "Salam, tel 0661234567, CIN BE123456, mail test@example.ma" }, null, 2),
+  "/v1/darija/dedupe": JSON.stringify({ items: ["0661234567 casa", "0661-23-45-67 casablanca", "rabat 0700123456"] }, null, 2),
+};
+
 export function mountApiView(root: HTMLElement, store: ShellStore): void {
   root.classList.add("flush");
   root.innerHTML = `<div class="k-split">
@@ -73,6 +78,9 @@ export function mountApiView(root: HTMLElement, store: ShellStore): void {
     (root.querySelector("#api-summary") as HTMLElement).textContent = ep.summary;
     (root.querySelector("#api-url") as HTMLInputElement).value = DEFAULT_SAMPLES[ep.path] ?? ep.path;
     (root.querySelector("#api-body-wrap") as HTMLElement).hidden = ep.method !== "POST";
+    if (ep.method === "POST") {
+      (root.querySelector("#api-body") as HTMLTextAreaElement).value = POST_SAMPLES[ep.path] ?? "{}";
+    }
     renderList();
   };
 
@@ -134,17 +142,27 @@ export function mountApiView(root: HTMLElement, store: ShellStore): void {
     copyText(cmd, "cURL command copied");
   });
 
-  fetch("/v1/openapi.json")
-    .then((r) => r.json())
-    .then((spec: { paths: Record<string, Record<string, { summary?: string }>> }) => {
-      endpoints = [];
-      for (const [p, methods] of Object.entries(spec.paths)) {
-        for (const [m, info] of Object.entries(methods)) {
-          endpoints.push({ method: m.toUpperCase() as "GET" | "POST", path: p, summary: info.summary ?? "" });
+  const loadSpec = () => {
+    fetch("/v1/openapi.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((spec: { paths: Record<string, Record<string, { summary?: string }>> }) => {
+        endpoints = [];
+        for (const [p, methods] of Object.entries(spec.paths)) {
+          for (const [m, info] of Object.entries(methods)) {
+            endpoints.push({ method: m.toUpperCase() as "GET" | "POST", path: p, summary: info.summary ?? "" });
+          }
         }
-      }
-      renderList();
-      send();
-    })
-    .catch(() => {});
+        (root.querySelector("#api-filter") as HTMLInputElement).placeholder = `Filter ${endpoints.length} OpenAPI 3.1 endpoints...`;
+        renderList();
+        send();
+      })
+      .catch((err) => {
+        root.querySelector("#api-list")!.innerHTML = `<div class="k-empty"><strong>Failed to load OpenAPI spec</strong><span class="mono">${escapeHtml(err instanceof Error ? err.message : String(err))}</span><button id="api-retry" class="k-btn k-btn-primary k-btn-sm" type="button">Retry</button></div>`;
+        root.querySelector("#api-retry")?.addEventListener("click", loadSpec);
+      });
+  };
+  loadSpec();
 }

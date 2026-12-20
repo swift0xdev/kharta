@@ -57,6 +57,30 @@ describe("Kharta v1.0 Studio OS — Design System & Shell Core", () => {
       expect(js.status).toBe(200);
       const css = await fetch(`${base}/shell/dist/shell.css`);
       expect(css.status).toBe(200);
+
+      for (const path of [
+        "/data/regions.geojson",
+        "/intel/regions-intel.json",
+        "/intel/provinces-intel.json",
+        "/intel/provinces-indicators.json",
+        "/intel/communes-intel.json",
+      ]) {
+        const res = await fetch(`${base}${path}`);
+        expect(res.status).toBe(200);
+      }
+
+      const health = (await (await fetch(`${base}/v1/health`)).json()) as { status: string; version: string };
+      expect(health.status).toBe("ok");
+      expect(health.version).toBe("1.0.1");
+
+      const jsText = await js.text();
+      expect(jsText).not.toContain("/intel/regions.json");
+      expect(jsText).not.toContain("/intel/provinces.json");
+      expect(jsText).not.toContain("/intel/communes.json");
+      expect(jsText).toContain("/intel/regions-intel.json");
+      expect(jsText).toContain("/intel/provinces-intel.json");
+      expect(jsText).toContain("/intel/provinces-indicators.json");
+      expect(jsText).toContain("/intel/communes-intel.json");
     } finally {
       await u.close();
     }

@@ -1,11 +1,12 @@
 {
   "name": "@kharta/shell",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
-  "description": "Kharta Studio OS v1.0 — Unified Obsidian Cartography desktop & web workspace.",
+  "description": "Kharta Studio OS v1.0.1 — Unified Obsidian Cartography desktop & web workspace.",
   "scripts": {
-    "build": "bun build src/main.ts --outfile dist/shell.js --target browser --minify && bun build src/styles.css --outfile dist/shell.css"
+    "build": "bun build src/main.ts --outfile dist/shell.js --target browser --minify && bun build src/styles.css --outfile dist/shell.css",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@kharta/design-system": "1.0.0",

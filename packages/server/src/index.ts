@@ -282,7 +282,7 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       const p = url.pathname;
 
       if (p === "/v1/health") {
-        sendBody(req, res, 200, JSON.stringify({ status: "ok", version: "0.8.0" }), "application/json", cors);
+        sendBody(req, res, 200, JSON.stringify({ status: "ok", version: "1.0.1" }), "application/json", cors);
         return;
       }
       if (p === "/v1/docs") {

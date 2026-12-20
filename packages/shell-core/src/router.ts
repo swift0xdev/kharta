@@ -22,7 +22,7 @@ export interface ViewMeta {
 export const KHARTA_VIEWS: readonly ViewMeta[] = [
   {
     id: "home",
-    label: "Workspace",
+    label: "Home",
     shortLabel: "Home",
     description: "Launchpad, pinned Moroccan hubs & quick recipes",
     shortcut: "1",
@@ -42,7 +42,7 @@ export const KHARTA_VIEWS: readonly ViewMeta[] = [
     id: "intel",
     label: "Intel Hub",
     shortLabel: "Intel",
-    description: "Phones, plates (1–89), CNIE, banks/SWIFT, PII scanner & 24 registries",
+    description: "Phones, plates (1–89), CNIE, banks/SWIFT, PII scanner & 8 registries",
     shortcut: "3",
     group: "core",
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,

@@ -41,6 +41,12 @@ export function renderPlateHtml(raw: string): string {
   return `<bdi dir="ltr" class="k-plate"><span class="k-plate-num">${escapeHtml(m[1]!)}</span><span class="k-plate-sep">|</span><span class="k-plate-ar" dir="rtl">${escapeHtml(m[3]!)}</span><span class="k-plate-sep">|</span><span class="k-plate-code">${escapeHtml(m[5]!)}</span></bdi>`;
 }
 
+export function renderPlateInlineHtml(raw: string): string {
+  const m = /^(\d{1,6})(\s*[|/\\-]\s*)([أابدهوحطيABDHTWY])(\s*[|/\\-]\s*)(\d{1,2})$/.exec(raw.trim());
+  if (!m) return `<bdi dir="ltr">${escapeHtml(raw)}</bdi>`;
+  return `<bdi dir="ltr" style="display:inline-flex;align-items:center;white-space:nowrap;unicode-bidi:isolate"><span dir="ltr">${escapeHtml(m[1]!)}</span><span dir="ltr">${escapeHtml(m[2]!)}</span><span dir="rtl">${escapeHtml(m[3]!)}</span><span dir="ltr">${escapeHtml(m[4]!)}</span><span dir="ltr">${escapeHtml(m[5]!)}</span></bdi>`;
+}
+
 export function showToast(
   message: string,
   options: { readonly tone?: "info" | "ok" | "warn" | "error"; readonly durationMs?: number } = {}

@@ -38,17 +38,19 @@ const MOUNTERS: Record<ViewId, (el: HTMLElement, s: typeof store) => void> = {
 const appRoot = document.getElementById("app")!;
 appRoot.innerHTML = `<div class="k-app">
   <header class="k-titlebar">
-    <div class="k-brand k-no-drag" id="k-brand-home" title="Kharta Workspace">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <polygon points="16,2 19.5,11 29,8 22.5,15.5 30,18 21,20 25,29 16,23 7,29 11,20 2,18 9.5,15.5 3,8 12.5,11" stroke="#c9a962" stroke-width="1.9" fill="rgba(201,169,98,0.18)"/>
-        <circle cx="16" cy="16" r="3.6" fill="#10b981"/>
-      </svg>
-      <span class="k-brand-name">Kharta</span>
-    </div>
+    <div class="k-title-left">
+      <div class="k-brand k-no-drag" id="k-brand-home" title="Kharta Home">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <polygon points="16,2 19.5,11 29,8 22.5,15.5 30,18 21,20 25,29 16,23 7,29 11,20 2,18 9.5,15.5 3,8 12.5,11" stroke="#c9a962" stroke-width="1.9" fill="rgba(201,169,98,0.18)"/>
+          <circle cx="16" cy="16" r="3.6" fill="#10b981"/>
+        </svg>
+        <span class="k-brand-name">Kharta</span>
+      </div>
 
-    <div class="k-crumb">
-      <span>/</span>
-      <strong id="k-crumb-label">Workspace</strong>
+      <div class="k-crumb">
+        <span>/</span>
+        <strong id="k-crumb-label">Home</strong>
+      </div>
     </div>
 
     <div class="k-title-center k-no-drag">
@@ -110,17 +112,17 @@ appRoot.innerHTML = `<div class="k-app">
       <span id="k-st-coords">33.573°N 7.590°W</span>
     </div>
     <div class="k-status-group">
-      <span id="k-st-lat">0.8ms</span>
-      <span>Studio OS v1.0.0</span>
+      <span id="k-st-lat">Ready</span>
+      <span>Studio OS v1.0.1</span>
     </div>
   </footer>
 </div>
 
-<div id="k-palette-bd" class="k-palette-backdrop" role="dialog" aria-modal="true" aria-label="Command palette">
+<div id="k-palette-bd" class="k-palette-backdrop" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true" hidden>
   <div class="k-palette">
     <div class="k-palette-input-row">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="k-palette-in" class="k-palette-input" type="text" placeholder="Jump to workspace, Moroccan ID, city, or action…" autocomplete="off" />
+      <input id="k-palette-in" class="k-palette-input" type="text" placeholder="Jump to workspace, Moroccan ID, city, or action…" autocomplete="off" spellcheck="false" />
       <span class="k-kbd">Esc</span>
     </div>
     <div id="k-palette-list" class="k-palette-list"></div>
@@ -141,8 +143,22 @@ const ensureViewMounted = (id: ViewId) => {
     MOUNTERS[id](el, store);
   }
   mountedViews.forEach((el, vid) => {
-    el.hidden = vid !== id;
+    const active = vid === id;
+    el.hidden = !active;
+    if (active && id === "home") el.scrollTop = 0;
   });
+};
+
+const VIEW_HINTS: Readonly<Record<ViewId, { title: string; body: string }>> = {
+  home: { title: "Quick Tips", body: "Press Ctrl+K to jump anywhere, Ctrl+1…8 to switch views, or enter any Moroccan phone, plate, CNIE, or bank code." },
+  studio: { title: "Map Studio", body: "Click any of Morocco's 12 verified regions to load RGPH 2024 KPIs, solar yield links, and Casablanca route actions." },
+  intel: { title: "Intel Hub", body: "Select an Omni Search result card to inspect structured metadata, plate graphics, and CNDP Loi 09-08 notes." },
+  mobility: { title: "Mobility Lab", body: "Compare Fastest, Cheapest, and Lowest CO₂ corridors or drag K (1–8) to optimize national fulfillment hubs." },
+  fiscal: { title: "Fiscal & Solar Lab", body: "Switch CGI 2024–2026 packs live, preview sandboxed Bulletin de Paie, and compare regional solar PV outputs." },
+  explorer: { title: "RGPH 2024 Atlas", body: "Browse 12 regions, 83 census units (75 provinces + 8 Casa arr.), and 1,503 communes. Click a region row to locate it on the map." },
+  zellige: { title: "Zellige CAD", body: "Tune fold symmetry, Hankin contact angle, inner valley, and radius, then export SVG, CNC DXF, 3D OBJ, or GLSL." },
+  api: { title: "API Console", body: "Test all 77 offline OpenAPI 3.1 endpoints directly against the embedded localhost server and copy ready-to-run cURL." },
+  settings: { title: "Settings", body: "Switch Obsidian Dark / Atelier Light, inspect territory verification seals, and review keyboard shortcuts." },
 };
 
 const renderInspector = () => {
@@ -151,8 +167,9 @@ const renderInspector = () => {
   const host = document.getElementById("k-insp-body")!;
   const titleEl = document.getElementById("k-insp-title")!;
   if (!insp) {
+    const hint = VIEW_HINTS[s.activeView];
     titleEl.textContent = "Inspector";
-    host.innerHTML = `<div class="k-empty"><strong>Nothing selected</strong><span>Click a region in Map Studio to inspect details and actions.</span></div>`;
+    host.innerHTML = `<div class="k-empty"><strong>${escapeHtml(hint.title)}</strong><span>${escapeHtml(hint.body)}</span></div>`;
     return;
   }
   titleEl.textContent = insp.title;
@@ -177,7 +194,7 @@ const syncShell = () => {
   document.getElementById("k-tgl-rail")!.classList.toggle("active", s.sidebarOpen);
   document.getElementById("k-tgl-insp")!.classList.toggle("active", s.inspectorOpen);
   document.getElementById("k-st-coords")!.textContent = s.statusCoords;
-  document.getElementById("k-st-lat")!.textContent = `${s.statusLatencyMs.toFixed(1)}ms`;
+  document.getElementById("k-st-lat")!.textContent = s.statusLatencyMs > 0 ? `${s.statusLatencyMs.toFixed(1)}ms` : "Ready";
   document.getElementById("k-crumb-label")!.textContent =
     s.activeView === "studio" && s.selectedTerritory ? s.breadcrumb : getViewMeta(s.activeView).label;
   document.querySelectorAll<HTMLButtonElement>("[data-nav]").forEach((b) =>
@@ -188,7 +205,7 @@ const syncShell = () => {
 
 store.subscribe((s, p) => {
   syncShell();
-  if (s.inspector !== p.inspector) renderInspector();
+  if (s.inspector !== p.inspector || (s.activeView !== p.activeView && !s.inspector)) renderInspector();
 });
 
 // Wire controls
@@ -262,13 +279,21 @@ const renderPalette = () => {
 };
 
 const openPalette = () => {
-  palBd.classList.add("open");
+  palBd.hidden = false;
+  palBd.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => palBd.classList.add("open"));
   palIn.value = "";
   palIdx = 0;
   renderPalette();
   requestAnimationFrame(() => palIn.focus());
 };
-const closePalette = () => palBd.classList.remove("open");
+const closePalette = () => {
+  palBd.classList.remove("open");
+  palBd.setAttribute("aria-hidden", "true");
+  window.setTimeout(() => {
+    if (!palBd.classList.contains("open")) palBd.hidden = true;
+  }, 150);
+};
 
 document.getElementById("k-cmd-open")!.addEventListener("click", openPalette);
 palBd.addEventListener("click", (e) => { if (e.target === palBd) closePalette(); });
@@ -284,7 +309,7 @@ document.addEventListener("keydown", (e) => {
   } else if (palBd.classList.contains("open")) {
     if (e.key === "ArrowDown") { e.preventDefault(); palIdx = Math.min(palFiltered.length - 1, palIdx + 1); renderPalette(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); palIdx = Math.max(0, palIdx - 1); renderPalette(); }
-    else if (e.key === "Enter" && palFiltered[palIdx]) { e.preventDefault(); const cmd = palFiltered[palIdx]; closePalette(); cmd.run(); }
+    else if (e.key === "Enter" && palFiltered[palIdx]) { e.preventDefault(); const cmd = palFiltered[palIdx]; closePalette(); cmd?.run(); }
   } else if (mod && e.shiftKey && e.key.toLowerCase() === "l") {
     e.preventDefault(); store.toggleTheme();
   } else if (mod && e.key.toLowerCase() === "b") {

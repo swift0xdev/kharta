@@ -49,6 +49,7 @@ export interface ZelligeConfig {
   palette?: ZelligePaletteId | ZelligePalette;
   rotationDeg?: number;
   includeOuterRing?: boolean;
+  includeBackdrop?: boolean;
   tileCols?: number;
   tileRows?: number;
 }

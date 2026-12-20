@@ -29,7 +29,7 @@ export function mountSettingsView(root: HTMLElement, store: ShellStore): void {
       <div class="k-card k-col">
         <div class="k-section-title" style="margin:0">Runtime Diagnostics</div>
         <div class="k-kv" id="set-diag">
-          <div class="k-kv-row"><span class="k-kv-key">Shell Edition</span><span class="k-kv-val mono">Kharta Studio OS v1.0.0</span></div>
+          <div class="k-kv-row"><span class="k-kv-key">Shell Edition</span><span class="k-kv-val mono">Kharta Studio OS v1.0.1</span></div>
           <div class="k-kv-row"><span class="k-kv-key">Local Endpoint</span><span class="k-kv-val mono">${location.origin}</span></div>
           <div class="k-kv-row"><span class="k-kv-key">API Health</span><span class="k-kv-val mono" id="set-health">Checking…</span></div>
           <div class="k-kv-row"><span class="k-kv-key">Territory Seal</span><span class="k-kv-val"><span class="k-badge brass">12/12 Regions · 35.922°N → 20.770°N</span></span></div>

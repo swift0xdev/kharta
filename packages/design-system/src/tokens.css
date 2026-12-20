@@ -92,7 +92,7 @@ html[data-theme="atelier"] {
 
 :root {
   /* Fonts (100% offline system stack tuned for Inter/Segoe/SF/Noto) */
-  --k-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Noto Sans Arabic", "Noto Sans Tifinagh", Roboto, sans-serif;
+  --k-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Noto Sans Arabic", "Noto Sans Tifinagh", "Ebrima", Roboto, sans-serif;
   --k-font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, Consolas, Menlo, monospace;
 
   /* 4px Spacing Scale */

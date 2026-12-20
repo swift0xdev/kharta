@@ -51,7 +51,7 @@ export function mountFiscalView(root: HTMLElement, store: ShellStore): void {
         <div class="k-grid-4" id="fs-kpis" style="margin-bottom:14px"></div>
         <div class="k-card" id="fs-diff" style="margin-bottom:14px;padding:11px 14px;font-size:12.5px"></div>
         <div class="k-grid-2">
-          <div class="k-card" id="fs-donut"></div>
+          <div class="k-card k-card-flush" id="fs-donut"></div>
           <div class="k-card k-card-flush" id="fs-table"></div>
         </div>
         <div class="k-card" id="fs-slip-wrap" style="margin-top:14px" hidden>
@@ -114,7 +114,7 @@ export function mountFiscalView(root: HTMLElement, store: ShellStore): void {
           </div>
           <div id="fs-sol-kpis" class="k-grid-2" style="gap:8px"></div>
         </div>
-        <div class="k-card" id="fs-sol-chart"></div>
+        <div class="k-card k-card-flush" id="fs-sol-chart"></div>
       </div>
     </div>
   </div>`;
@@ -142,15 +142,15 @@ export function mountFiscalView(root: HTMLElement, store: ShellStore): void {
 
     root.querySelector("#fs-diff")!.innerHTML = `<span class="k-badge ok" style="margin-right:8px">LF 2026 vs 2024</span>Employee keeps <strong>+${formatMad(cmp.monthlyNetGainVs2024Mad, 2)}/mo</strong> (${formatMad(cmp.annualIrSavingVs2024Mad, 0)}/yr lower IR).`;
 
-    const chartTheme = store.getState().theme === "atelier" ? "light" : "obsidian";
+    const chartTheme = store.getState().theme === "atelier" ? "paper" : "obsidian";
     root.querySelector("#fs-donut")!.innerHTML = renderDonutChart(
       [
         { label: "Net Salary", value: res.netMonthlyMad },
         { label: "IR Tax", value: res.irNetMonthlyMad },
-        { label: "CNSS/IPE/AMO", value: res.cnssEmployeeMad + res.ipeEmployeeMad + res.amoEmployeeMad },
+        { label: "CNSS / AMO", value: res.cnssEmployeeMad + res.ipeEmployeeMad + res.amoEmployeeMad },
         { label: "CIMR", value: Math.max(0.01, res.cimrEmployeeMad) },
       ],
-      { title: `Gross Breakdown (LF ${res.year})`, centerLabel: "Gross MAD", width: 420, height: 260, theme: chartTheme }
+      { title: `Gross Breakdown (LF ${res.year})`, centerLabel: "Gross MAD", width: 460, height: 268, theme: chartTheme }
     );
     root.querySelector("#fs-table")!.innerHTML = `<table class="k-table"><thead><tr><th>Line</th><th class="num">Employee</th><th class="num">Employer</th></tr></thead><tbody>
       <tr><td>CNSS</td><td class="num">${formatMad(res.cnssEmployeeMad, 2)}</td><td class="num">${formatMad(res.employer.cnssSocialBenefitsMad + res.employer.cnssFamilyAllowanceMad, 2)}</td></tr>
@@ -213,10 +213,10 @@ export function mountFiscalView(root: HTMLElement, store: ShellStore): void {
       <div class="k-kpi brass"><span class="k-kpi-label">Savings / Yr</span><span class="k-kpi-value">${formatMad(res.annualSavingsMad)}</span></div>
       <div class="k-kpi"><span class="k-kpi-label">Payback</span><span class="k-kpi-value">${res.paybackYears} yrs</span></div>
       <div class="k-kpi"><span class="k-kpi-label">Optimal Tilt</span><span class="k-kpi-value">${res.optimalTiltDeg}°</span></div>`;
-    const chartTheme = store.getState().theme === "atelier" ? "light" : "obsidian";
+    const chartTheme = store.getState().theme === "atelier" ? "paper" : "obsidian";
     root.querySelector("#fs-sol-chart")!.innerHTML = renderBarChart(
       MOROCCO_SOLAR_PROFILES.map((p) => ({ label: p.city.split("/")[0]!.trim(), value: estimateSolarPvYield({ cityOrRegionCode: p.regionCode, systemKwp: kwp }).annualYieldKwh })),
-      { title: `Regional PV Yield (${kwp} kWp)`, orientation: "horizontal", sort: "desc", suffix: " kWh", width: 520, height: 340, theme: chartTheme }
+      { title: `Regional PV Yield (${kwp} kWp)`, orientation: "horizontal", sort: "desc", suffix: " kWh", width: 560, height: 360, theme: chartTheme }
     );
   };
 

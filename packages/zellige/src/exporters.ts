@@ -22,7 +22,9 @@ export function exportZelligeSvg(cell: ZelligeCell, config: ZelligeConfig = {}):
 
   const parts: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${Math.round(w)}" height="${Math.round(h)}" role="img" aria-label="${cell.fold}-fold Moroccan Zellige">`,
-    `<rect x="${(b.minX - pad).toFixed(1)}" y="${(b.minY - pad).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${pal.mortar}"/>`,
+    ...(config.includeBackdrop === false
+      ? []
+      : [`<rect x="${(b.minX - pad).toFixed(1)}" y="${(b.minY - pad).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${pal.mortar}"/>`]),
   ];
 
   for (const f of cell.faces) {

@@ -1,6 +1,7 @@
 /**
  * Shared client-side cache for Kharta's verified offline GeoJSON & RGPH 2024 packs.
  * Fetched once per session over same-origin /data/* and /intel/* and shared across all views.
+ * Failed promises clear their cache slot so callers can retry cleanly.
  */
 
 export interface GeoFeature {
@@ -40,10 +41,13 @@ export interface RegionIntelRow {
 export interface ProvinceIntelRow {
   readonly code: string;
   readonly name: { readonly fr: string; readonly ar: string };
-  readonly population2024: number;
+  readonly population2024: number | null;
   readonly unemploymentRate: number | null;
   readonly illiteracyRate10Plus: number | null;
   readonly higherEdPct: number | null;
+  readonly businesses: number;
+  readonly jobs: number;
+  readonly dwellingsTotal: number;
 }
 
 export interface CommuneIntelRow {
@@ -58,28 +62,109 @@ export interface CommuneIntelRow {
   readonly dwellings: number;
 }
 
+interface RawProvinceEco {
+  readonly code: string;
+  readonly name: { readonly fr: string; readonly ar: string };
+  readonly businesses?: number;
+  readonly jobs?: number;
+  readonly dwellingsTotal?: number;
+}
+
+interface RawProvinceInd {
+  readonly code: string;
+  readonly name: { readonly fr: string; readonly ar: string };
+  readonly population2024?: number;
+  readonly unemploymentRate?: number | null;
+  readonly illiteracyRate10Plus?: number | null;
+  readonly higherEdPct?: number | null;
+}
+
 let regionsGeoP: Promise<GeoCollection> | null = null;
 let regionsIntelP: Promise<readonly RegionIntelRow[]> | null = null;
 let provincesIntelP: Promise<readonly ProvinceIntelRow[]> | null = null;
 let communesIntelP: Promise<readonly CommuneIntelRow[]> | null = null;
 
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
+  return (await res.json()) as T;
+}
+
 export function getRegionsGeo(): Promise<GeoCollection> {
-  if (!regionsGeoP) regionsGeoP = fetch("/data/regions.geojson").then((r) => r.json());
+  if (!regionsGeoP) {
+    regionsGeoP = fetchJson<GeoCollection>("/data/regions.geojson").catch((err) => {
+      regionsGeoP = null;
+      throw err;
+    });
+  }
   return regionsGeoP;
 }
 
 export function getRegionsIntel(): Promise<readonly RegionIntelRow[]> {
-  if (!regionsIntelP) regionsIntelP = fetch("/intel/regions.json").then((r) => r.json());
+  if (!regionsIntelP) {
+    regionsIntelP = fetchJson<readonly RegionIntelRow[]>("/intel/regions-intel.json").catch((err) => {
+      regionsIntelP = null;
+      throw err;
+    });
+  }
   return regionsIntelP;
 }
 
 export function getProvincesIntel(): Promise<readonly ProvinceIntelRow[]> {
-  if (!provincesIntelP) provincesIntelP = fetch("/intel/provinces.json").then((r) => r.json());
+  if (!provincesIntelP) {
+    provincesIntelP = Promise.all([
+      fetchJson<readonly RawProvinceEco[]>("/intel/provinces-intel.json"),
+      fetchJson<readonly RawProvinceInd[]>("/intel/provinces-indicators.json"),
+    ])
+      .then(([eco, ind]) => {
+        const indByCode = new Map(ind.map((row) => [row.code, row]));
+        const seen = new Set<string>();
+        const merged: ProvinceIntelRow[] = eco.map((e) => {
+          seen.add(e.code);
+          const i = indByCode.get(e.code);
+          return {
+            code: e.code,
+            name: e.name,
+            population2024: i?.population2024 ?? null,
+            unemploymentRate: i?.unemploymentRate ?? null,
+            illiteracyRate10Plus: i?.illiteracyRate10Plus ?? null,
+            higherEdPct: i?.higherEdPct ?? null,
+            businesses: e.businesses ?? 0,
+            jobs: e.jobs ?? 0,
+            dwellingsTotal: e.dwellingsTotal ?? 0,
+          };
+        });
+        for (const i of ind) {
+          if (seen.has(i.code)) continue;
+          merged.push({
+            code: i.code,
+            name: i.name,
+            population2024: i.population2024 ?? null,
+            unemploymentRate: i.unemploymentRate ?? null,
+            illiteracyRate10Plus: i.illiteracyRate10Plus ?? null,
+            higherEdPct: i.higherEdPct ?? null,
+            businesses: 0,
+            jobs: 0,
+            dwellingsTotal: 0,
+          });
+        }
+        return merged;
+      })
+      .catch((err) => {
+        provincesIntelP = null;
+        throw err;
+      });
+  }
   return provincesIntelP;
 }
 
 export function getCommunesIntel(): Promise<readonly CommuneIntelRow[]> {
-  if (!communesIntelP) communesIntelP = fetch("/intel/communes.json").then((r) => r.json());
+  if (!communesIntelP) {
+    communesIntelP = fetchJson<readonly CommuneIntelRow[]>("/intel/communes-intel.json").catch((err) => {
+      communesIntelP = null;
+      throw err;
+    });
+  }
   return communesIntelP;
 }
 

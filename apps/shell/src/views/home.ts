@@ -1,8 +1,8 @@
-import { escapeHtml } from "@kharta/design-system";
+import { escapeHtml, renderPlateInlineHtml } from "@kharta/design-system";
 import { KHARTA_VIEWS, type ShellStore, type ViewId } from "@kharta/shell-core";
 
 export function mountHomeView(root: HTMLElement, store: ShellStore): void {
-  const apps = KHARTA_VIEWS.filter((v) => v.id !== "home" && v.id !== "settings");
+  const apps = KHARTA_VIEWS.filter((v) => v.id !== "home");
 
   root.innerHTML = `<div class="k-view-scroll">
     <section class="h-hero">
@@ -44,7 +44,7 @@ export function mountHomeView(root: HTMLElement, store: ShellStore): void {
     </section>
 
     <div class="k-section-title">Workspaces</div>
-    <section class="k-grid-3" id="h-apps">
+    <section class="k-grid-4" id="h-apps">
       ${apps
         .map(
           (v) => `<div class="k-card k-card-interactive h-app-card" data-view="${escapeHtml(v.id)}" role="button" tabindex="0">
@@ -67,7 +67,7 @@ export function mountHomeView(root: HTMLElement, store: ShellStore): void {
     const host = root.querySelector("#h-recent")!;
     host.innerHTML = store
       .getState()
-      .recentQueries.map((q) => `<button class="k-btn k-btn-sm" data-recent="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
+      .recentQueries.map((q) => `<button class="k-btn k-btn-sm" data-recent="${escapeHtml(q)}">${renderPlateInlineHtml(q)}</button>`)
       .join("");
     host.querySelectorAll<HTMLButtonElement>("[data-recent]").forEach((btn) =>
       btn.addEventListener("click", () => {

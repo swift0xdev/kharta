@@ -1,6 +1,6 @@
 import { getMoroccanHolidays } from "@kharta/calendar-ma";
-import { copyText, escapeHtml, formatMad, renderPlateHtml } from "@kharta/design-system";
-import { omniLookup, scanTextIntelligence, type OmniCard } from "@kharta/intel-lookup";
+import { copyText, escapeHtml, formatMad, renderPlateHtml, renderPlateInlineHtml } from "@kharta/design-system";
+import { omniLookup, scanTextIntelligence, type IntelCard } from "@kharta/intel-lookup";
 import { compareCarrierQuotes } from "@kharta/logistics";
 import {
   MOROCCAN_BANKS,
@@ -13,6 +13,16 @@ import {
   MOROCCO_RC_COURTS,
 } from "@kharta/ma-directory";
 import type { ShellStore } from "@kharta/shell-core";
+
+function extractRegionCode(card: IntelCard): string | null {
+  for (const f of card.fields) {
+    if (f.label.toLowerCase().includes("region")) {
+      const m = /\b(0[1-9]|1[0-2])\b/.exec(f.value);
+      if (m?.[1]) return m[1];
+    }
+  }
+  return null;
+}
 
 export function mountIntelView(root: HTMLElement, store: ShellStore): void {
   root.classList.add("flush");
@@ -31,12 +41,12 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
       <div class="k-split-side wide">
         <div class="k-pad" style="border-bottom:1px solid var(--k-border);display:flex;flex-direction:column;gap:8px">
           <form id="ih-form" class="k-row" autocomplete="off">
-            <input id="ih-input" class="k-input" type="text" placeholder="0661234567 · 12345-أ-26 · BE123456 · CMN · 007" />
+            <input id="ih-input" class="k-input" dir="ltr" spellcheck="false" type="text" placeholder="0661234567 · 12345-أ-26 · BE123456 · CMN · 007" />
             <button class="k-btn k-btn-primary" type="submit">Go</button>
           </form>
           <div class="k-row-wrap" style="gap:5px">
             ${["0661234567", "0700123456", "12345-أ-26", "BE123456", "007", "CMN", "MAPTM", "40000"]
-              .map((s) => `<button class="k-btn k-btn-sm" data-sample="${escapeHtml(s)}">${escapeHtml(s)}</button>`)
+              .map((s) => `<button class="k-btn k-btn-sm" data-sample="${escapeHtml(s)}">${renderPlateInlineHtml(s)}</button>`)
               .join("")}
           </div>
           <div class="k-dim mono" id="ih-meta">Type any Moroccan identifier</div>
@@ -55,7 +65,7 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
           <p class="k-page-sub">Extracts structured entities locally and masks PII per CNDP Loi 09-08.</p>
         </div>
       </div>
-      <textarea id="ih-scan-in" class="k-textarea" rows="5" placeholder="Paste any Darija/FR/AR message...">Salam bghit commande l 45 Bd Anfa Maarif 20060 Casa. Tel 0661234567, CIN BE123456, plate 12345-أ-26</textarea>
+      <textarea id="ih-scan-in" class="k-textarea" rows="5" spellcheck="false" placeholder="Paste any Darija/FR/AR message...">Salam bghit commande l 45 Bd Anfa Maarif 20060 Casa. Tel 0661234567, CIN BE123456, plate 12345-أ-26</textarea>
       <div class="k-row" style="margin:12px 0">
         <button id="ih-scan-run" class="k-btn k-btn-primary">Scan &amp; Redact</button>
         <button id="ih-scan-copy" class="k-btn">Copy Redacted</button>
@@ -66,7 +76,7 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
     <div id="ih-registry" class="k-view-scroll" hidden>
       <div class="k-row-between" style="margin-bottom:14px;flex-wrap:wrap">
         <div class="k-row">
-          <select id="ih-reg-cat" class="k-select" style="width:220px">
+          <select id="ih-reg-cat" class="k-select" style="width:240px">
             <option value="banks">BAM Banks &amp; SWIFT (${MOROCCAN_BANKS.length})</option>
             <option value="plates">Vehicle Plates 1–89 (${MOROCCO_PLATE_CODES.length})</option>
             <option value="cin">CNIE Prefixes (${MOROCCO_CIN_SERIES.length})</option>
@@ -90,8 +100,8 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
           <div class="k-grid-2">
             <div class="k-field"><label>Origin</label><input id="sla-orig" class="k-input" value="Casablanca" /></div>
             <div class="k-field"><label>Destination</label><input id="sla-dest" class="k-input" value="Agadir" /></div>
-            <div class="k-field"><label>Weight (kg)</label><input id="sla-kg" class="k-input" type="number" step="0.1" value="1.5" /></div>
-            <div class="k-field"><label>COD (MAD)</label><input id="sla-cod" class="k-input" type="number" value="350" /></div>
+            <div class="k-field"><label>Weight (kg)</label><input id="sla-kg" class="k-input" type="number" min="0.1" step="0.1" value="1.5" /></div>
+            <div class="k-field"><label>COD (MAD)</label><input id="sla-cod" class="k-input" type="number" min="0" value="350" /></div>
           </div>
           <button id="sla-run" class="k-btn k-btn-primary">Compare Rate Templates</button>
           <div id="sla-out" class="k-col"></div>
@@ -104,7 +114,7 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
     </div>
   </div>`;
 
-  let currentCards: readonly OmniCard[] = [];
+  let currentCards: readonly IntelCard[] = [];
   let selectedIdx = 0;
 
   const listHost = root.querySelector("#ih-list") as HTMLElement;
@@ -119,27 +129,36 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
       return;
     }
     const isPlate = card.kind === "plate";
-    const tone = card.badgeTone === "ok" ? "ok" : card.badgeTone === "bad" ? "bad" : card.badgeTone === "warn" ? "warn" : "info";
+    const tone = card.status === "ok" ? "ok" : card.status === "bad" ? "bad" : card.status === "warn" ? "warn" : "info";
+    const regionCode = extractRegionCode(card);
     detailHost.innerHTML = `<div class="k-col" style="max-width:740px">
       <div class="k-card k-col">
         <div class="k-row-between" style="flex-wrap:wrap">
           <div>
-            <div class="k-row" style="gap:10px">
+            <div class="k-row" style="gap:10px;flex-wrap:wrap">
               <h2 style="margin:0;font-size:18px;letter-spacing:-0.02em">${escapeHtml(card.title)}</h2>
               <span class="k-badge ${tone}">${escapeHtml(card.badge)}</span>
             </div>
-            ${card.subtitle ? `<div class="k-muted" style="margin-top:3px">${escapeHtml(card.subtitle)}</div>` : ""}
+            ${card.subtitle ? `<div class="k-muted" style="margin-top:3px">${isPlate ? renderPlateInlineHtml(card.subtitle) : `<bdi dir="auto">${escapeHtml(card.subtitle)}</bdi>`}</div>` : ""}
           </div>
           <div class="k-row">
+            ${regionCode ? `<button id="ih-open-map" class="k-btn k-btn-sm k-btn-primary">Open in Map</button>` : ""}
             <button id="ih-copy-json" class="k-btn k-btn-sm">Copy JSON</button>
           </div>
         </div>
-        ${isPlate && card.plateParts ? `<div style="padding:6px 0">${renderPlateHtml(`${card.plateParts.serial}-${card.plateParts.letter}-${card.plateParts.code}`)}</div>` : ""}
+        ${isPlate && card.subtitle ? `<div style="padding:6px 0">${renderPlateHtml(card.subtitle)}</div>` : ""}
         <div class="k-kv">
           ${card.fields
-            .map(
-              (f) => `<div class="k-kv-row"><span class="k-kv-key">${escapeHtml(f.label)}</span><span class="k-kv-val${f.mono ? " mono" : ""}">${escapeHtml(f.value)}</span></div>`
-            )
+            .map((f) => {
+              const isRtl = f.dir === "rtl";
+              const isPlateVal = isPlate && f.label === "Formatted Plate";
+              const valHtml = isPlateVal
+                ? renderPlateInlineHtml(f.value)
+                : isRtl
+                ? `<span dir="rtl">${escapeHtml(f.value)}</span>`
+                : escapeHtml(f.value);
+              return `<div class="k-kv-row"><span class="k-kv-key">${escapeHtml(f.label)}</span><span class="k-kv-val${f.copyable ? " mono" : ""}">${valHtml}</span></div>`;
+            })
             .join("")}
         </div>
         ${
@@ -150,6 +169,9 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
       </div>
     </div>`;
     detailHost.querySelector("#ih-copy-json")?.addEventListener("click", () => copyText(JSON.stringify(card, null, 2), "Card JSON copied"));
+    if (regionCode) {
+      detailHost.querySelector("#ih-open-map")?.addEventListener("click", () => store.navigate("studio", { regionCode }));
+    }
   };
 
   const runSearch = (raw: string) => {
@@ -161,15 +183,16 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
     const res = omniLookup(q);
     const dt = (performance.now() - t0).toFixed(1);
     store.setState({ statusLatencyMs: Number(dt) });
-    metaEl.textContent = `${res.detectedKind} · ${res.confidencePct}% · ${res.cards.length} card(s) · ${dt}ms`;
+    const confPct = Math.round(res.confidence <= 1 ? res.confidence * 100 : res.confidence);
+    metaEl.textContent = `${res.detectedKind} · ${confPct}% · ${res.cards.length} card(s) · ${dt}ms`;
     currentCards = res.cards;
     selectedIdx = 0;
 
     listHost.innerHTML = currentCards
       .map(
         (c, i) => `<div class="ih-item${i === 0 ? " active" : ""}" data-idx="${i}">
-          <div class="ih-item-top"><strong>${escapeHtml(c.title)}</strong><span class="k-badge">${escapeHtml(c.badge)}</span></div>
-          <small>${escapeHtml(c.subtitle ?? c.kind)}</small>
+          <div class="ih-item-top"><strong>${escapeHtml(c.title)}</strong><span class="k-badge ${c.status === "ok" ? "ok" : c.status === "bad" ? "bad" : c.status === "warn" ? "warn" : "info"}">${escapeHtml(c.badge)}</span></div>
+          <small>${c.kind === "plate" && c.subtitle ? renderPlateInlineHtml(c.subtitle) : `<bdi dir="auto">${escapeHtml(c.subtitle ?? c.kind)}</bdi>`}</small>
         </div>`
       )
       .join("");
@@ -213,36 +236,39 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
   const runScan = () => {
     const txt = (root.querySelector("#ih-scan-in") as HTMLTextAreaElement).value;
     const out = scanTextIntelligence(txt);
-    lastRedacted = out.redactedText;
+    lastRedacted = out.privacySafeText;
     root.querySelector("#ih-scan-out")!.innerHTML = `
       <div class="k-card">
-        <div class="k-section-title">CNDP-Safe Redacted Output (${out.cards.length} entities detected)</div>
-        <pre class="k-code">${escapeHtml(out.redactedText)}</pre>
+        <div class="k-section-title">CNDP-Safe Redacted Output (${out.cards.length} entities · ${out.maskedCount} masked)</div>
+        <pre class="k-code">${escapeHtml(out.privacySafeText || "—")}</pre>
       </div>
       <div class="k-grid-2">
         ${out.cards
           .map(
             (c) => `<div class="k-card k-col" style="gap:6px">
-              <div class="k-row-between"><strong>${escapeHtml(c.title)}</strong><span class="k-badge">${escapeHtml(c.badge)}</span></div>
-              <div class="k-dim">${escapeHtml(c.subtitle ?? "")}</div>
+              <div class="k-row-between"><strong>${escapeHtml(c.title)}</strong><span class="k-badge ${c.status === "ok" ? "ok" : c.status === "bad" ? "bad" : c.status === "warn" ? "warn" : "info"}">${escapeHtml(c.badge)}</span></div>
+              <div class="k-dim">${c.kind === "plate" && c.subtitle ? renderPlateInlineHtml(c.subtitle) : `<bdi dir="auto">${escapeHtml(c.subtitle ?? "")}</bdi>`}</div>
             </div>`
           )
           .join("")}
       </div>`;
   };
   root.querySelector("#ih-scan-run")!.addEventListener("click", runScan);
-  root.querySelector("#ih-scan-copy")!.addEventListener("click", () => copyText(lastRedacted, "Redacted text copied"));
+  root.querySelector("#ih-scan-copy")!.addEventListener("click", () => {
+    if (!lastRedacted) runScan();
+    copyText(lastRedacted, "Redacted text copied");
+  });
 
   // Registries
   const regDatasets: Record<string, () => Array<Record<string, unknown>>> = {
-    banks: () => MOROCCAN_BANKS.map((b) => ({ code: b.bamCode, name: b.name, swift: b.swift, hq: b.hqCity })),
+    banks: () => MOROCCAN_BANKS.map((b) => ({ code: b.code, name: b.nameFr, swift: b.swiftBic ?? "—", hq: b.headquarters })),
     plates: () => MOROCCO_PLATE_CODES.map((p) => ({ code: p.code, city: p.cityFr, arabic: p.cityAr, region: p.regionCode })),
     cin: () => MOROCCO_CIN_SERIES.map((c) => ({ prefix: c.prefix, city: c.cityFr, arabic: c.cityAr, region: c.regionCode })),
     airports: () => MOROCCO_AIRPORTS.map((a) => ({ iata: a.iata, icao: a.icao, name: a.nameFr, city: a.city })),
-    ports: () => MOROCCO_PORTS.map((p) => ({ locode: p.unLocode, name: p.nameFr, city: p.city, type: p.kind })),
-    stations: () => MOROCCO_RAIL_STATIONS.map((s) => ({ code: s.code, name: s.nameFr, city: s.city, lgv: s.isLgv ? "Al Boraq" : "Classic" })),
-    zones: () => MOROCCO_INDUSTRIAL_ZONES.map((z) => ({ name: z.name, city: z.city, type: z.kind })),
-    tribunals: () => MOROCCO_RC_COURTS.map((t) => ({ city: t.cityFr, type: t.courtType, region: t.regionCode })),
+    ports: () => MOROCCO_PORTS.map((p) => ({ locode: p.unlocode, name: p.nameFr, city: p.city, coast: p.coast })),
+    stations: () => MOROCCO_RAIL_STATIONS.map((s) => ({ id: s.id, name: s.nameFr, city: s.city, service: s.lgv ? "Al Boraq" : "Classic" })),
+    zones: () => MOROCCO_INDUSTRIAL_ZONES.map((z) => ({ name: z.nameFr, city: z.city, sector: z.sector, zone: z.freeZone ? "Free Zone" : "Industrial" })),
+    tribunals: () => MOROCCO_RC_COURTS.map((t) => ({ city: t.city, court: t.nameFr, type: t.courtType, region: t.regionCode })),
   };
   const renderRegistry = () => {
     const cat = (root.querySelector("#ih-reg-cat") as HTMLSelectElement).value;
@@ -257,7 +283,7 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
     const cols = Object.keys(rows[0]!);
     root.querySelector("#ih-reg-table")!.innerHTML = `<table class="k-table"><thead><tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead><tbody>${rows
       .slice(0, 200)
-      .map((r) => `<tr>${cols.map((c) => `<td>${escapeHtml(String(r[c] ?? ""))}</td>`).join("")}</tr>`)
+      .map((r) => `<tr>${cols.map((c) => `<td${c === "arabic" ? ' dir="rtl"' : ""}>${escapeHtml(String(r[c] ?? ""))}</td>`).join("")}</tr>`)
       .join("")}</tbody></table>`;
   };
   root.querySelector("#ih-reg-cat")!.addEventListener("change", renderRegistry);
@@ -275,8 +301,8 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
     root.querySelector("#sla-out")!.innerHTML = quotes
       .map(
         (q, i) => `<div class="k-row-between" style="padding:9px 11px;border-radius:8px;border:1px solid ${i === 0 ? "var(--k-accent)" : "var(--k-border)"};background:var(--k-bg-control)">
-          <div><strong>${escapeHtml(q.carrierName)}</strong><div class="k-dim">Zone ${q.zone} · ${q.etaMinDays}–${q.etaMaxDays}d</div></div>
-          <span class="mono" style="color:var(--k-accent);font-weight:700">${formatMad(q.totalMad, 2)}</span>
+          <div style="min-width:0"><strong>${escapeHtml(q.carrierName)}</strong><div class="k-dim">Zone ${q.zone} · ${q.slaRangeDays[0]}–${q.slaRangeDays[1]}d</div></div>
+          <span class="mono" style="color:var(--k-accent);font-weight:700;white-space:nowrap">${formatMad(q.totalMad, 2)}</span>
         </div>`
       )
       .join("");
@@ -285,7 +311,7 @@ export function mountIntelView(root: HTMLElement, store: ShellStore): void {
   runSla();
   const hols = getMoroccanHolidays(2026);
   root.querySelector("#sla-hol")!.innerHTML = `<table class="k-table"><thead><tr><th>Date</th><th>Holiday</th><th>Type</th></tr></thead><tbody>${hols
-    .map((h) => `<tr><td class="mono">${escapeHtml(h.dateIso)}</td><td>${escapeHtml(h.nameFr)}</td><td><span class="k-badge">${escapeHtml(h.kind)}</span></td></tr>`)
+    .map((h) => `<tr><td class="mono">${escapeHtml(h.date)}</td><td style="white-space:normal">${escapeHtml(h.nameFr)}</td><td><span class="k-badge ${h.category === "national" ? "brass" : "ok"}">${escapeHtml(h.category)}</span></td></tr>`)
     .join("")}</tbody></table>`;
 
   store.subscribe((s, p) => {

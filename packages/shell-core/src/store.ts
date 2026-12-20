@@ -107,7 +107,7 @@ export function createShellStore(initial: Partial<ShellState> = {}): ShellStore 
     sidebarOpen: prefs.sidebarOpen ?? true,
     inspectorOpen: prefs.inspectorOpen ?? false,
     statusCoords: "33.573°N 7.590°W",
-    statusLatencyMs: 0.8,
+    statusLatencyMs: 0,
     recentQueries: prefs.recentQueries ?? ["0661234567", "12345-أ-26", "CMN", "Marrakech"],
     selectedTerritory: null,
     inspector: null,

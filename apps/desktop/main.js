@@ -44,6 +44,7 @@ let tray = null;
 let unifiedServer = null;
 let baseUrl = "";
 let isQuitting = false;
+let saveBoundsTimer = null;
 
 app.setAppUserModelId("space.0xswift.kharta");
 
@@ -96,7 +97,7 @@ function loadWindowState() {
 }
 
 function saveWindowState() {
-  if (!mainWin || mainWin.isDestroyed()) return;
+  if (!mainWin || mainWin.isDestroyed() || mainWin.isMinimized()) return;
   try {
     const isMaximized = mainWin.isMaximized();
     const b = isMaximized ? mainWin.getNormalBounds() : mainWin.getBounds();
@@ -104,6 +105,14 @@ function saveWindowState() {
   } catch {
     // ignore state save failure
   }
+}
+
+function scheduleSaveWindowState() {
+  if (saveBoundsTimer) clearTimeout(saveBoundsTimer);
+  saveBoundsTimer = setTimeout(() => {
+    saveBoundsTimer = null;
+    saveWindowState();
+  }, 250);
 }
 
 function sendSplashStage(text, pct) {
@@ -143,7 +152,7 @@ function setupTray() {
     const iconFile = existsSync(getIconPath("tray.png")) ? getIconPath("tray.png") : getIconPath("icon.png");
     const img = nativeImage.createFromPath(iconFile).resize({ width: 16, height: 16 });
     tray = new Tray(img);
-    tray.setToolTip("Kharta Studio OS v1.0");
+    tray.setToolTip("Kharta Studio OS v1.0.1");
     tray.setContextMenu(
       Menu.buildFromTemplate([
         ...TRAY_VIEWS.map((v) => ({ label: v.label, click: () => goView(v.id) })),
@@ -194,7 +203,7 @@ async function boot() {
     minHeight: 620,
     center: true,
     show: false,
-    title: "Kharta Studio OS v1.0",
+    title: "Kharta Studio OS v1.0.1",
     backgroundColor: "#08090c",
     icon: getIconPath(process.platform === "win32" ? "icon.ico" : "icon.png"),
     titleBarStyle: isMac ? "hiddenInset" : "hidden",
@@ -211,9 +220,12 @@ async function boot() {
   });
 
   mainWin.setMenuBarVisibility(false);
-  mainWin.on("resize", saveWindowState);
-  mainWin.on("move", saveWindowState);
-  mainWin.on("close", saveWindowState);
+  mainWin.on("resize", scheduleSaveWindowState);
+  mainWin.on("move", scheduleSaveWindowState);
+  mainWin.on("close", () => {
+    if (saveBoundsTimer) { clearTimeout(saveBoundsTimer); saveBoundsTimer = null; }
+    saveWindowState();
+  });
   mainWin.on("closed", () => { mainWin = null; });
 
   ipcMain.on("shell:set-theme", (_e, theme) => {

@@ -72,7 +72,7 @@ describe("Kharta v0.7 QA regression fixes", () => {
     expect(html).toContain(`${buyerIce.slice(0, 9)} ${buyerIce.slice(9, 13)} ${buyerIce.slice(13)}`);
   });
 
-  test("API1: /v1/health and /v1/openapi.json report synchronized version 0.8.0", async () => {
+  test("API1: /v1/health and /v1/openapi.json report synchronized version 1.0.1", async () => {
     const srv = createKhartaServer({ host: "127.0.0.1", port: 0, maxRequestsPerMinute: 100 });
     await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
     const addr = srv.address();
@@ -81,8 +81,8 @@ describe("Kharta v0.7 QA regression fixes", () => {
     try {
       const h = (await (await fetch(`${base}/v1/health`)).json()) as { version: string };
       const spec = (await (await fetch(`${base}/v1/openapi.json`)).json()) as { info: { version: string } };
-      expect(h.version).toBe("0.8.0");
-      expect(spec.info.version).toBe("0.8.0");
+      expect(h.version).toBe("1.0.1");
+      expect(spec.info.version).toBe("1.0.1");
     } finally {
       await new Promise<void>((r) => srv.close(() => r()));
     }
@@ -156,7 +156,7 @@ describe("Kharta v0.7 QA regression fixes", () => {
 
       const api = await fetch(`${base}/v1/health`);
       expect(api.status).toBe(200);
-      expect(((await api.json()) as { version: string }).version).toBe("0.8.0");
+      expect(((await api.json()) as { version: string }).version).toBe("1.0.1");
 
       const badStatus = await new Promise<number>((res, rej) => {
         httpGet({ hostname: u.host, port: u.port, path: "/studio/%2e%2e/%2e%2e/package.json" }, (r) => { r.resume(); res(r.statusCode ?? 0); }).on("error", rej);

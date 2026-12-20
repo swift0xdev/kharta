@@ -87,10 +87,10 @@ export function mountZelligeView(root: HTMLElement, store: ShellStore): void {
   void ZELLIGE_PALETTES;
 
   const render = () => {
-    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRadiusRatio: inner });
-    const svg = exportZelligeSvg(cell, { palette });
+    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRatio: inner });
+    const svg = exportZelligeSvg(cell, { palette, includeBackdrop: false });
     root.querySelector("#zl-stage")!.innerHTML = svg;
-    (root.querySelector("#zl-faces") as HTMLElement).textContent = String(cell.polygons.length);
+    (root.querySelector("#zl-faces") as HTMLElement).textContent = String(cell.faces.length);
     (root.querySelector("#zl-segs") as HTMLElement).textContent = String(cell.segments.length);
     (root.querySelector("#zl-sym") as HTMLElement).textContent = `${fold}-fold`;
     (root.querySelector("#zl-code") as HTMLElement).textContent = exportZelligeGlsl({ fold, palette }).slice(0, 900);
@@ -127,15 +127,15 @@ export function mountZelligeView(root: HTMLElement, store: ShellStore): void {
   });
 
   root.querySelector("#zl-svg")!.addEventListener("click", () => {
-    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRadiusRatio: inner });
+    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRatio: inner });
     downloadFile(`kharta-zellige-${fold}fold.svg`, exportZelligeSvg(cell, { palette }), "image/svg+xml");
   });
   root.querySelector("#zl-dxf")!.addEventListener("click", () => {
-    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRadiusRatio: inner });
+    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRatio: inner });
     downloadFile(`kharta-zellige-${fold}fold.dxf`, exportZelligeDxf(cell), "application/dxf");
   });
   root.querySelector("#zl-obj")!.addEventListener("click", () => {
-    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRadiusRatio: inner });
+    const cell = buildZelligeRosette({ fold, radius, palette, contactAngleDeg: angle, innerRatio: inner });
     downloadFile(`kharta-zellige-${fold}fold.obj`, exportZelligeObj(cell), "text/plain");
   });
   root.querySelector("#zl-glsl")!.addEventListener("click", () => copyText(exportZelligeGlsl({ fold, palette }), "GLSL shader copied"));

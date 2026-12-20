@@ -8,7 +8,7 @@ export const KHARTA_OPENAPI_SCHEMAS: Readonly<Record<string, unknown>> = {
     required: ["status", "version"],
     properties: {
       status: { type: "string", example: "ok" },
-      version: { type: "string", example: "0.8.0" },
+      version: { type: "string", example: "1.0.1" },
     },
   },
   PayrollBreakdown: {

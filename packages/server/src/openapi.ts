@@ -6,7 +6,7 @@ export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:4321") {
     openapi: "3.1.0",
     info: {
       title: "Kharta API",
-      version: "0.8.0",
+      version: "1.0.1",
       description:
         "Offline Morocco National Platform API: geospatial, RGPH 2024 census, Zellige geometry, Omni-Lookup, CGI 2024–2026 Tax & Payroll, Multi-Modal Transport, Darija Corpus, Spatial Simulation, 75-Province Crosswalk, Knowledge Graph & MapLibre/Diff tooling.",
       license: { name: "MIT (Code) / ODbL-1.0 (Boundaries)" },

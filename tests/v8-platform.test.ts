@@ -83,7 +83,7 @@ describe("Kharta v0.8 Platform Integration", () => {
     const port = typeof addr === "object" && addr ? addr.port : 0;
     try {
       const health = await (await fetch(`http://127.0.0.1:${port}/v1/health`)).json() as { version: string };
-      expect(health.version).toBe("0.8.0");
+      expect(health.version).toBe("1.0.1");
       const docsHtml = await (await fetch(`http://127.0.0.1:${port}/v1/docs`)).text();
       expect(docsHtml).toContain("Kharta Offline API Explorer");
 

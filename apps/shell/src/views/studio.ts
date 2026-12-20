@@ -224,11 +224,14 @@ export function mountStudioView(root: HTMLElement, store: ShellStore): void {
         }).join("")
       : "";
 
+    const isLight = store.getState().theme === "atelier";
+    const lblFill = isLight ? "#0f172a" : "rgba(242,244,248,0.92)";
+    const lblStroke = isLight ? "#ffffff" : "#08090c";
     const labelsSvg = showLabels
       ? Object.values(MOROCCO_HUB_COORDS)
           .map((h) => {
             const [x, y] = proj.project(h.lon, h.lat);
-            return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="2.8" fill="#c9a962"/><text x="${x + 6}" y="${y + 3}" fill="rgba(242,244,248,0.88)" font-size="10.5" font-weight="600" style="paint-order:stroke;stroke:#08090c;stroke-width:3px">${escapeHtml(h.name)}</text></g>`;
+            return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="2.8" fill="#c9a962"/><text x="${x + 6}" y="${y + 3}" fill="${lblFill}" font-size="10.5" font-weight="600" style="paint-order:stroke;stroke:${lblStroke};stroke-width:3px">${escapeHtml(h.name)}</text></g>`;
           })
           .join("")
       : "";
@@ -288,6 +291,10 @@ export function mountStudioView(root: HTMLElement, store: ShellStore): void {
     dragging = false;
     canvasEl.classList.remove("dragging");
   });
+  window.addEventListener("pointercancel", () => {
+    dragging = false;
+    canvasEl.classList.remove("dragging");
+  });
   canvasEl.addEventListener("wheel", (e) => {
     e.preventDefault();
     scale = Math.max(0.65, Math.min(5, scale * (e.deltaY < 0 ? 1.12 : 0.89)));
@@ -314,15 +321,26 @@ export function mountStudioView(root: HTMLElement, store: ShellStore): void {
 
   // React to cross-view focus intents
   store.subscribe((s, p) => {
+    if (s.theme !== p.theme && features.length) renderMap();
     if (s.lastIntent !== p.lastIntent && s.lastIntent?.view === "studio" && s.lastIntent.payload?.regionCode) {
       inspectRegion(String(s.lastIntent.payload.regionCode));
     }
   });
 
-  svgHost.innerHTML = `<div class="k-empty"><div class="k-skel" style="width:260px;height:360px"></div></div>`;
-  Promise.all([getRegionsGeo(), getRegionsIntel()]).then(([geo, intel]) => {
-    features = geo.features;
-    intelByCode = new Map(intel.map((r) => [r.code, r]));
-    renderMap();
-  });
+  const loadData = () => {
+    const zr = root.querySelector("#st-zoom-read");
+    if (zr) zr.textContent = "—";
+    svgHost.innerHTML = `<div class="k-empty"><div class="k-skel" style="width:240px;height:300px;margin-top:52px"></div></div>`;
+    Promise.all([getRegionsGeo(), getRegionsIntel()])
+      .then(([geo, intel]) => {
+        features = geo.features;
+        intelByCode = new Map(intel.map((r) => [r.code, r]));
+        renderMap();
+      })
+      .catch((err) => {
+        svgHost.innerHTML = `<div class="k-empty" style="padding-top:96px"><strong>Failed to load Morocco map data</strong><span class="mono">${escapeHtml(err instanceof Error ? err.message : String(err))}</span><button id="st-retry" class="k-btn k-btn-primary k-btn-sm" type="button">Retry</button></div>`;
+        svgHost.querySelector("#st-retry")?.addEventListener("click", loadData);
+      });
+  };
+  loadData();
 }
