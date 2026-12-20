@@ -16,9 +16,9 @@
 
 <br/>
 
-<img src="docs/assets/kharta-hero.jpg" alt="Kharta Hero Visual — Topographic relief and flow arcs" width="100%" />
+<img src="docs/assets/kharta-hero.png" alt="Kharta Hero — Full verified Morocco map rendered directly from regions.geojson (Albers MA)" width="100%" />
 
-<sub><em>Artistic hero visual above · All screenshots below are captured live from Kharta v0.7 running locally at <code>127.0.0.1:4170</code>.</em></sub>
+<sub><em>Hero banner rendered mathematically from verified <code>packages/data/data/regions.geojson</code> (Albers MA, all 12 regions, 35.922°N → 20.770°N) · Screenshots below are captured live from Kharta v0.7 at <code>127.0.0.1:4170</code>.</em></sub>
 
 <p>
   <a href="#run-in-60-seconds"><strong>Quick Start</strong></a> ·
