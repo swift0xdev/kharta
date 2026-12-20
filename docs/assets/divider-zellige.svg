@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 44" width="1200" height="44" role="img" aria-label="Zellige decorative divider">
   <defs>
     <linearGradient id="divLine" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0%" stop-color="#060c15" stop-opacity="0"/>
-      <stop offset="22%" stop-color="#006233" stop-opacity="0.8"/>
-      <stop offset="50%" stop-color="#d4af37" stop-opacity="1"/>
-      <stop offset="78%" stop-color="#006233" stop-opacity="0.8"/>
-      <stop offset="100%" stop-color="#060c15" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#08090c" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#10b981" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#c9a962" stop-opacity="1"/>
+      <stop offset="78%" stop-color="#10b981" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#08090c" stop-opacity="0"/>
     </linearGradient>
     <style>
       @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -18,9 +18,9 @@
   <rect x="40" y="21" width="520" height="2" rx="1" fill="url(#divLine)" class="glow"/>
   <rect x="640" y="21" width="520" height="2" rx="1" fill="url(#divLine)" class="glow"/>
   <g class="khatam">
-    <polygon points="600,6 604.5,15.5 614.5,15.5 607,22 610,32 600,26 590,32 593,22 585.5,15.5 595.5,15.5" fill="none" stroke="#d4af37" stroke-width="1.6"/>
+    <polygon points="600,6 604.5,15.5 614.5,15.5 607,22 610,32 600,26 590,32 593,22 585.5,15.5 595.5,15.5" fill="none" stroke="#c9a962" stroke-width="1.6"/>
   </g>
   <circle cx="600" cy="22" r="3" fill="#10b981"/>
-  <circle cx="566" cy="22" r="2" fill="#d4af37" opacity="0.8"/>
-  <circle cx="634" cy="22" r="2" fill="#d4af37" opacity="0.8"/>
+  <circle cx="566" cy="22" r="2" fill="#c9a962" opacity="0.8"/>
+  <circle cx="634" cy="22" r="2" fill="#c9a962" opacity="0.8"/>
 </svg>
