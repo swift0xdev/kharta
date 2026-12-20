@@ -9,28 +9,56 @@
 *Every map library gets Morocco wrong. Kharta gets every region, border, province, commune, script, census metric, Moroccan standard, and pixel right — 100% offline, zero API keys, sub-millisecond.*
 
 [![Made in Morocco](https://img.shields.io/badge/Made%20in-Morocco%20%F0%9F%87%B2%F0%9F%87%A6-060c16?style=for-the-badge&labelColor=000000&color=C1272D)](https://github.com/swift0xdev/kharta)
-[![Version v0.8](https://img.shields.io/badge/Release-v0.8.0-060c16?style=for-the-badge&labelColor=000000&color=D4AF37)](#whats-inside)
+[![Version v0.9](https://img.shields.io/badge/Release-v0.9.0-060c16?style=for-the-badge&labelColor=000000&color=D4AF37)](#desktop-install-windows--macos)
+[![Windows Setup](https://img.shields.io/badge/Windows-Setup.exe-060c16?style=for-the-badge&labelColor=000000&color=0EA5E9)](https://github.com/swift0xdev/kharta/releases/latest)
+[![macOS DMG](https://img.shields.io/badge/macOS-.dmg%20arm64%20%7C%20x64-060c16?style=for-the-badge&labelColor=000000&color=10B981)](https://github.com/swift0xdev/kharta/releases/latest)
 [![License MIT + ODbL](https://img.shields.io/badge/Code-MIT%20%7C%20Data-ODbL--1.0-060c16?style=for-the-badge&labelColor=000000&color=006233)](ATTRIBUTION.md)
-[![Offline](https://img.shields.io/badge/Offline-0%20API%20Keys-060c16?style=for-the-badge&labelColor=000000&color=0EA5E9)](#benchmarks)
-[![Tests](https://img.shields.io/badge/Tests-191%20Bun%20%2B%2028%20Pytest-060c16?style=for-the-badge&labelColor=000000&color=10B981)](#verification--benchmarks)
+[![Tests](https://img.shields.io/badge/Tests-192%20Bun%20%2B%2028%20Pytest-060c16?style=for-the-badge&labelColor=000000&color=10B981)](#verification--benchmarks)
 
 <br/>
 
-<img src="docs/assets/kharta-hero.png" alt="Kharta Hero — Full verified Morocco map rendered directly from regions.geojson (Albers MA)" width="100%" />
+<img src="docs/assets/hero-animated.svg" alt="Kharta v0.9 Animated Hero — Full verified Morocco map rendered directly from regions.geojson (12 regions)" width="100%" />
 
-<sub><em>Hero banner rendered mathematically from verified <code>packages/data/data/regions.geojson</code> (Albers MA, all 12 regions, 35.922°N → 20.770°N) · Screenshots below are captured live from Kharta v0.8 at <code>127.0.0.1:4170</code>.</em></sub>
+<sub><em>Live animated vector hero generated directly from verified <code>packages/data/data/regions.geojson</code> (all 12 regions, 35.922°N → 20.770°N) · GPU-light &amp; respects <code>prefers-reduced-motion</code> · Screenshots below captured live at <code>127.0.0.1:4170</code>.</em></sub>
 
 <p>
+  <a href="#desktop-install-windows--macos"><strong>Download (.exe / .dmg)</strong></a> ·
   <a href="#run-in-60-seconds"><strong>Quick Start</strong></a> ·
   <a href="#live-screenshots"><strong>Screenshots</strong></a> ·
   <a href="#how-to-use-every-app"><strong>Usage Guide</strong></a> ·
   <a href="#cli-cheat-sheet"><strong>CLI</strong></a> ·
   <a href="#rest-api--mcp--python"><strong>API / MCP / Python</strong></a> ·
-  <a href="#architecture-44-workspaces"><strong>Packages</strong></a> ·
   <a href="#darija-tldr"><strong>بالدارجة</strong></a>
 </p>
 
+<img src="docs/assets/divider-zellige.svg" alt="" width="100%" />
+
 </div>
+
+## Desktop Install (Windows & macOS)
+
+Download prebuilt, **100% offline** desktop installers from [**GitHub Releases**](https://github.com/swift0xdev/kharta/releases/latest) — no Node.js, Bun, or terminal required:
+
+| Platform | Artifact | Notes |
+| --- | --- | --- |
+| **Windows 10/11 (x64)** | `Kharta-Setup-0.9.0-x64.exe` | Branded NSIS installer · Desktop & Start Menu shortcuts · uninstaller |
+| **Windows Portable** | `Kharta-Portable-0.9.0-x64.exe` | Run straight from USB or Desktop without installing |
+| **macOS Apple Silicon** | `Kharta-0.9.0-arm64.dmg` | Built via GitHub Actions `macos-latest` (`release.yml`) |
+| **macOS Intel** | `Kharta-0.9.0-x64.dmg` | Built via GitHub Actions `macos-latest` (`release.yml`) |
+
+**Desktop Features:** custom frameless Moroccan-Zellige titlebar across all 6 apps + `/v1/docs`, animated khatam splash screen, system tray menu, single-instance lock, ephemeral `127.0.0.1:0` local engine (zero exposed ports), **`Ctrl/Cmd+1..6`** app switch shortcuts, **`Ctrl/Cmd+K`** Quick Jump command palette, and SHA-256 checksums attached to every release.
+
+> **First launch tip (unsigned community builds):** Windows SmartScreen may show *"Windows protected your PC"* → click **More info → Run anyway**. On macOS Gatekeeper, right-click `Kharta.app` → **Open** (or run `xattr -cr /Applications/Kharta.app`). Optional EV/Apple Developer ID signing secrets are pre-wired in [`.github/workflows/release.yml`](.github/workflows/release.yml).
+
+### Build Desktop Installers Locally
+
+```bash
+npm install && npm run build
+cd apps/desktop
+npm install
+npm run dist:win   # Windows Setup.exe + Portable .exe
+npm run dist:mac   # macOS .dmg + .zip (run on macOS)
+```
 
 ---
 
@@ -90,7 +118,7 @@ Every image below is a **real `1440×900` capture** taken straight from Kharta v
 | --- | --- |
 | <img src="docs/assets/studio-3d-obsidian.png" alt="Kharta Studio 3D Obsidian theme with CSV demo" /> | <img src="docs/assets/studio-3d-light.png" alt="Kharta Studio 3D Minimal Light provinces view" /> |
 
-### Intel Hub v0.7 — Plate Decoder & WhatsApp / Invoice Text Scanner
+### Intel Hub v0.8 — Plate Decoder & WhatsApp / Invoice Text Scanner
 | Omni-Search · License Plate (`12345 \| أ \| 26`) | Text Scanner · Auto-Mask PII & Operator Cards |
 | --- | --- |
 | <img src="docs/assets/intel-hub-plate.png" alt="Kharta Intel Hub decoding Moroccan plate 26 Marrakech" /> | <img src="docs/assets/intel-hub-scanner.png" alt="Kharta Intel Hub scanning Darija/French message and masking PII" /> |
@@ -136,7 +164,7 @@ Every image below is a **real `1440×900` capture** taken straight from Kharta v
   4. **Facture (AR/FR):** generate printable bilingual Moroccan invoices with centime-accurate TVA, Mod-97 formatted Seller/Buyer ICE, and French amount-in-words.
 - **Export:** open **`Export ▾`** to download PNG, vector SVG, Google Earth KML, a 6-panel RGPH 2024 poster SVG, or copy a `<KhartaMap />` React snippet.
 
-### 2. Intel Hub v0.7 (`/intel-hub/`)
+### 2. Intel Hub v0.8 (`/intel-hub/`)
 - **Omni Search:** type or click any example chip — phones (`IAM` / `Orange` / `Inwi` / `05xx` landlines / `+33`), emergency codes (`19`, `15`, `177`, `5050`), civil & special plates (`12345-أ-26`, `WW`, `CD`, `FAR`), CNIE prefix series, Bank Al-Maghrib codes (`007`, `230`, `350`), SWIFT/BIC, airports (`CMN`), ports (`MAPTM`), universities (`UM5`), free zones (`Midparc`), GPS coords, and postcodes/districts (`20060` Maârif).
 - **Text Scanner:** paste a paragraph or WhatsApp message → extracts every card, detects language/code-switching + COD intent, outputs CNDP-safe redacted text, and offers an optional **Mask vehicle plates** checkbox.
 - **Batch Lookup:** paste or **drag-and-drop** a `.txt`/`.csv` list (up to 500 lines) to get operator market-share stats, duplicate detection, CNDP risk tier, and **formula-safe CSV export**.

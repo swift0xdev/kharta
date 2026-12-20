@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(16, 185, 129, 0.2), transparent 52%),
+        radial-gradient(circle at 18% 82%, rgba(212, 175, 55, 0.16), transparent 55%),
+        #060c15;
+      color: #f1f5f9;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      user-select: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes revSpin { to { transform: rotate(-360deg); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(220%); } }
+
+    .star-wrap { position: relative; width: 92px; height: 92px; margin-bottom: 18px; display: grid; place-items: center; }
+    .outer { position: absolute; inset: 0; animation: spin 16s linear infinite; }
+    .inner { position: absolute; inset: 18px; animation: revSpin 11s linear infinite; }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: 0.12em; animation: rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ar { color: #d4af37; font-size: 16px; letter-spacing: 0; margin-top: 2px; animation: rise 400ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
+    .stage { font-family: ui-monospace, monospace; font-size: 11px; color: #94a3b8; margin-top: 18px; min-height: 15px; }
+    .track { width: 250px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; margin-top: 10px; position: relative; }
+    .fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #006233, #10b981, #d4af37);
+      transform-origin: left center;
+      transform: scaleX(0.18);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .shimmer {
+      position: absolute; inset: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: shimmer 1.2s ease-in-out infinite;
+    }
+    .foot { position: absolute; bottom: 14px; font-family: ui-monospace, monospace; font-size: 10px; color: rgba(148, 163, 184, 0.7); letter-spacing: 0.06em; }
+  </style>
+</head>
+<body>
+  <div class="star-wrap" aria-hidden="true">
+    <svg class="outer" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,4 61,28 87,18 71,41 96,50 71,59 87,82 61,72 50,96 39,72 13,82 29,59 4,50 29,41 13,18 39,28" stroke="#d4af37" stroke-width="2.2" fill="rgba(212,175,55,0.12)"/>
+    </svg>
+    <svg class="inner" viewBox="0 0 60 60" fill="none">
+      <polygon points="30,3 38,20 57,20 42,32 48,51 30,39 12,51 18,32 3,20 22,20" stroke="#10b981" stroke-width="2.4" fill="rgba(16,185,129,0.22)"/>
+    </svg>
+  </div>
+  <h1>KHARTA</h1>
+  <div class="ar" dir="rtl">خريطة · ⵅⴰⵔⵉⵟⴰ</div>
+  <div class="stage" id="stage">Initializing desktop shell…</div>
+  <div class="track">
+    <div class="fill" id="fill"></div>
+    <div class="shimmer"></div>
+  </div>
+  <div class="foot">v0.9.0 · 100% OFFLINE · ZERO API KEYS</div>
+  <script>
+    window.__setStage = (text, pct) => {
+      const s = document.getElementById("stage");
+      const f = document.getElementById("fill");
+      if (s) s.textContent = text;
+      if (f) f.style.transform = "scaleX(" + Math.max(0.08, Math.min(1, pct / 100)) + ")";
+    };
+  </script>
+</body>
+</html>

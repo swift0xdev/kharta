@@ -52,6 +52,7 @@ export function buildSuiteNavHtml(activeId: KhartaSuiteLink["id"]): string {
 }
 
 export * from "./components.js";
+export * from "./motion.js";
 
 export function downloadBlobSafe(filename: string, content: string, mime: string): void {
   const blob = new Blob([content], { type: mime });
