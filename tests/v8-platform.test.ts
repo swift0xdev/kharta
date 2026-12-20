@@ -1,3 +1,4 @@
+import { get as httpGet } from "node:http";
 import { describe, expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -20,6 +21,7 @@ import {
 import { MOROCCO_PROVINCES_75 } from "../packages/ma-open-data/src/index.js";
 import { buildSuiteNavHtml, escapeHtml, formatDurationMin, formatMad, formatPlateBidiHtml } from "../packages/ui-kit/src/index.js";
 import { createKhartaServer } from "../packages/server/src/index.js";
+import { startUnifiedServer } from "../scripts/serve-all.mjs";
 
 describe("Kharta v0.8 Platform Integration", () => {
   test("@kharta/worker-pool processes chunked & concurrent batches identically", async () => {
@@ -96,8 +98,49 @@ describe("Kharta v0.8 Platform Integration", () => {
 
       const provs = await (await fetch(`http://127.0.0.1:${port}/v1/open-data/provinces`)).json() as unknown[];
       expect(provs.length).toBe(75);
+
+      const docsResp = await fetch(`http://127.0.0.1:${port}/v1/docs`);
+      expect(docsResp.headers.get("content-security-policy")).toContain("default-src 'self'");
+
+      const badHubs = await fetch(`http://127.0.0.1:${port}/v1/sim/hubs?k=abc`);
+      expect(badHubs.status).toBe(200);
+      const badHubsJson = await badHubs.json() as { selectedHubs: unknown[] };
+      expect(badHubsJson.selectedHubs.length).toBe(3);
+
+      const badCal = await fetch(`http://127.0.0.1:${port}/v1/tax/calendar?year=abc`);
+      expect(badCal.status).toBe(200);
+
+      const badDedupe = await fetch(`http://127.0.0.1:${port}/v1/darija/dedupe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ addresses: [null, 123, { id: "a1", rawAddress: "Maarif Casablanca" }] }),
+      });
+      expect(badDedupe.status).toBe(200);
     } finally {
       await new Promise<void>((r) => srv.close(() => r()));
+    }
+  });
+
+  test("Unified launcher serves SVG favicon, 404 unknown paths, CSP on /, and 403 on traversal", async () => {
+    const u = await startUnifiedServer({ host: "127.0.0.1", port: 0 });
+    const base = `http://${u.host}:${u.port}`;
+    try {
+      const home = await fetch(`${base}/`);
+      expect(home.headers.get("content-security-policy")).toContain("default-src 'self'");
+
+      const fav = await fetch(`${base}/favicon.ico`);
+      expect(fav.status).toBe(200);
+      expect(fav.headers.get("content-type")).toContain("image/svg+xml");
+
+      const miss = await fetch(`${base}/nonexistent-page`);
+      expect(miss.status).toBe(404);
+
+      const travStatus = await new Promise<number>((res, rej) => {
+        httpGet({ hostname: u.host, port: u.port, path: "/studio/%2e%2e/%2e%2e/package.json" }, (r) => { r.resume(); res(r.statusCode ?? 0); }).on("error", rej);
+      });
+      expect(travStatus).toBe(403);
+    } finally {
+      await u.close();
     }
   });
 

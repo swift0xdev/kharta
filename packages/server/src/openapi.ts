@@ -77,7 +77,7 @@ export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:4321") {
       "/v1/tax/calendar": { get: { summary: "Annual DGI/CNSS/DAMANCOM filing calendar (?year=)" } },
       "/v1/transport/route": { get: { summary: "Multi-modal Morocco routing (?from=&to=&objective=fastest|cheapest|lowest_co2)" } },
       "/v1/transport/compare": { get: { summary: "Compare fastest/cheapest/lowest-CO2 routes (?from=&to=)" } },
-      "/v1/transport/trip-cost": { get: { summary: "Fuel + toll road trip cost estimator (?distanceKm=&tollMad=)" } },
+      "/v1/transport/trip-cost": { get: { summary: "Fuel + toll road trip cost estimator (?from=&to=&passengers=)" } },
       "/v1/transport/reachable": { get: { summary: "Travel-time reachable hubs (?from=&maxMin=)" } },
       "/v1/transport/urban": { get: { summary: "Urban tram/BRT lines (?city=)" } },
       "/v1/transport/timetables": { get: { summary: "Indicative ONCF & Al Boraq rail schedules (?corridor=)" } },

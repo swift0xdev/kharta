@@ -1,3 +1,4 @@
+import { get as httpGet } from "node:http";
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { arabiziToArabic, parseMoroccanAddress } from "../packages/nlp-darija/src/index.js";
@@ -136,7 +137,7 @@ describe("Kharta v0.7 QA regression fixes", () => {
 
       const hub = await fetch(`${base}/intel-hub/`);
       expect(hub.status).toBe(200);
-      expect(await hub.text()).toContain("Intel Hub v0.7");
+      expect(await hub.text()).toContain("Intel Hub v0.8");
 
       const exp = await fetch(`${base}/explorer/`);
       expect(exp.status).toBe(200);
@@ -157,8 +158,10 @@ describe("Kharta v0.7 QA regression fixes", () => {
       expect(api.status).toBe(200);
       expect(((await api.json()) as { version: string }).version).toBe("0.8.0");
 
-      const bad = await fetch(`${base}/studio/%2e%2e/%2e%2e/package.json`);
-      expect(bad.status).toBe(403);
+      const badStatus = await new Promise<number>((res, rej) => {
+        httpGet({ hostname: u.host, port: u.port, path: "/studio/%2e%2e/%2e%2e/package.json" }, (r) => { r.resume(); res(r.statusCode ?? 0); }).on("error", rej);
+      });
+      expect(badStatus).toBe(403);
     } finally {
       await u.close();
     }

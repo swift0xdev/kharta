@@ -108,7 +108,8 @@ export function optimizeWarehouseHubs(
   if (demands.length === 0 || candidates.length === 0) {
     throw new Error("optimizeWarehouseHubs requires non-empty demands and candidates.");
   }
-  const count = Math.max(1, Math.min(candidates.length, Math.floor(k)));
+  const safeK = Number.isFinite(k) ? k : 1;
+  const count = Math.max(1, Math.min(candidates.length, Math.floor(safeK)));
 
   // Step 1: Greedy constructive initialization
   const chosen: number[] = [];

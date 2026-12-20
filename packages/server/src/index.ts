@@ -166,6 +166,9 @@ function sendBody(
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
+  if (contentType.startsWith("text/html")) {
+    res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
+  }
   res.setHeader("Access-Control-Allow-Origin", corsOrigin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -249,6 +252,12 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       })();
     }
     return spatialReady;
+  };
+
+  const finiteParam = (raw: string | null, fallback: number): number => {
+    if (raw === null || raw.trim() === "") return fallback;
+    const v = Number(raw);
+    return Number.isFinite(v) ? v : fallback;
   };
 
   return createServer(async (req, res) => {
@@ -684,24 +693,24 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
 
       // === v0.8 Tax, Payroll & Compliance ===
       if (p === "/v1/tax/payroll" && method === "GET") {
-        const gross = Number(url.searchParams.get("gross") ?? 12000);
-        const dependents = Number(url.searchParams.get("dependents") ?? 0);
+        const gross = Math.max(0, finiteParam(url.searchParams.get("gross"), 12000));
+        const dependents = Math.max(0, Math.min(6, Math.floor(finiteParam(url.searchParams.get("dependents"), 0))));
         const yearRaw = url.searchParams.get("year") ?? "2026";
         const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
         sendBody(req, res, 200, JSON.stringify(computePayroll({ grossMonthlyMad: gross, dependents, year })), "application/json", cors);
         return;
       }
       if (p === "/v1/tax/gross-from-net" && method === "GET") {
-        const net = Number(url.searchParams.get("net") ?? 10000);
-        const dependents = Number(url.searchParams.get("dependents") ?? 0);
+        const net = Math.max(0, finiteParam(url.searchParams.get("net"), 10000));
+        const dependents = Math.max(0, Math.min(6, Math.floor(finiteParam(url.searchParams.get("dependents"), 0))));
         const yearRaw = url.searchParams.get("year") ?? "2026";
         const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
         sendBody(req, res, 200, JSON.stringify(solveGrossFromNet(net, { dependents, year })), "application/json", cors);
         return;
       }
       if (p === "/v1/tax/is" && method === "GET") {
-        const revenue = Number(url.searchParams.get("revenue") ?? 1000000);
-        const profit = Number(url.searchParams.get("profit") ?? 250000);
+        const revenue = Math.max(0, finiteParam(url.searchParams.get("revenue"), 1000000));
+        const profit = finiteParam(url.searchParams.get("profit"), 250000);
         const yearRaw = url.searchParams.get("year") ?? "2026";
         const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
         sendBody(req, res, 200, JSON.stringify(computeCorporateIs({ annualRevenueHtMad: revenue, taxableProfitMad: profit, year })), "application/json", cors);
@@ -709,41 +718,41 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       }
       if (p === "/v1/tax/ae" && method === "GET") {
         const act = url.searchParams.get("activity") === "commerce_industry" ? "commerce_industry" : "services";
-        const q1 = Number(url.searchParams.get("q1") ?? 30000);
-        const q2 = Number(url.searchParams.get("q2") ?? 30000);
-        const q3 = Number(url.searchParams.get("q3") ?? 30000);
-        const q4 = Number(url.searchParams.get("q4") ?? 30000);
+        const q1 = Math.max(0, finiteParam(url.searchParams.get("q1"), 30000));
+        const q2 = Math.max(0, finiteParam(url.searchParams.get("q2"), 30000));
+        const q3 = Math.max(0, finiteParam(url.searchParams.get("q3"), 30000));
+        const q4 = Math.max(0, finiteParam(url.searchParams.get("q4"), 30000));
         sendBody(req, res, 200, JSON.stringify(computeAutoEntrepreneurTax({ activity: act, quarterlyRevenuesMad: [q1, q2, q3, q4] })), "application/json", cors);
         return;
       }
       if (p === "/v1/tax/real-estate" && method === "GET") {
-        const price = Number(url.searchParams.get("price") ?? 950000);
+        const price = Math.max(0, finiteParam(url.searchParams.get("price"), 950000));
         const kindRaw = url.searchParams.get("kind") ?? "built_residential";
         const kind = (["built_residential", "built_commercial", "terrain_nu", "social_housing"].includes(kindRaw) ? kindRaw : "built_residential") as "built_residential" | "built_commercial" | "terrain_nu" | "social_housing";
         sendBody(req, res, 200, JSON.stringify(computeAcquisitionCosts({ priceMad: price, kind })), "application/json", cors);
         return;
       }
       if (p === "/v1/tax/tpi" && method === "GET") {
-        const purchase = Number(url.searchParams.get("purchase") ?? 700000);
-        const sale = Number(url.searchParams.get("sale") ?? 1050000);
-        const years = Number(url.searchParams.get("years") ?? 4);
+        const purchase = Math.max(0, finiteParam(url.searchParams.get("purchase"), 700000));
+        const sale = Math.max(0, finiteParam(url.searchParams.get("sale"), 1050000));
+        const years = Math.max(0, finiteParam(url.searchParams.get("years"), 4));
         sendBody(req, res, 200, JSON.stringify(computeTpiResaleTax({ purchasePriceMad: purchase, salePriceMad: sale, yearsHeld: years })), "application/json", cors);
         return;
       }
       if (p === "/v1/tax/compare" && method === "GET") {
-        const revenue = Number(url.searchParams.get("revenue") ?? 300000);
+        const revenue = Math.max(0, finiteParam(url.searchParams.get("revenue"), 300000));
         const activity = url.searchParams.get("activity") === "commerce_industry" ? "commerce_industry" : "services";
         sendBody(req, res, 200, JSON.stringify(compareMoroccanRegimes({ annualRevenueHtMad: revenue, activity })), "application/json", cors);
         return;
       }
       if (p === "/v1/tax/rental" && method === "GET") {
-        const rent = Number(url.searchParams.get("rent") ?? 6500);
-        const cost = Number(url.searchParams.get("cost") ?? 1100000);
+        const rent = Math.max(0, finiteParam(url.searchParams.get("rent"), 6500));
+        const cost = Math.max(0, finiteParam(url.searchParams.get("cost"), 1100000));
         sendBody(req, res, 200, JSON.stringify(computeRentalIncomeTax({ monthlyRentMad: rent, propertyTotalCostMad: cost })), "application/json", cors);
         return;
       }
       if (p === "/v1/tax/calendar" && method === "GET") {
-        const year = Math.min(2100, Math.max(2020, Math.floor(Number(url.searchParams.get("year") ?? 2026))));
+        const year = Math.min(2100, Math.max(2020, Math.floor(finiteParam(url.searchParams.get("year"), 2026))));
         sendBody(req, res, 200, JSON.stringify(buildComplianceCalendar(year)), "application/json", cors);
         return;
       }
@@ -767,14 +776,14 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       if (p === "/v1/transport/trip-cost" && method === "GET") {
         const from = url.searchParams.get("from") ?? "casa";
         const to = url.searchParams.get("to") ?? "marrakech";
-        const passengers = Number(url.searchParams.get("passengers") ?? 1);
+        const passengers = Math.max(1, Math.min(9, Math.floor(finiteParam(url.searchParams.get("passengers"), 1))));
         const est = estimateRoadTripCost(from, to, { passengers });
         sendBody(req, res, est ? 200 : 404, JSON.stringify(est ?? { error: "Road route not found" }), "application/json", cors);
         return;
       }
       if (p === "/v1/transport/reachable" && method === "GET") {
         const from = url.searchParams.get("from") ?? "rabat";
-        const maxMin = Number(url.searchParams.get("maxMin") ?? 120);
+        const maxMin = Math.max(1, finiteParam(url.searchParams.get("maxMin"), 120));
         sendBody(req, res, 200, JSON.stringify(computeReachableHubs(from, maxMin)), "application/json", cors);
         return;
       }
@@ -793,7 +802,7 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       }
       if (p === "/v1/transport/tolls" && method === "GET") {
         const hw = (url.searchParams.get("highway") ?? "").toUpperCase();
-        const clsRaw = Number(url.searchParams.get("class") ?? 1);
+        const clsRaw = finiteParam(url.searchParams.get("class"), 1);
         const vehicleClass = (clsRaw === 2 ? 2 : clsRaw === 3 ? 3 : 1) as VehicleClass;
         const segs = hw ? ADM_TOLL_SEGMENTS.filter((s) => s.highway === hw) : ADM_TOLL_SEGMENTS;
         sendBody(req, res, 200, JSON.stringify({ vehicleClass, count: segs.length, segments: segs }), "application/json", cors);
@@ -820,13 +829,25 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       }
       if (p === "/v1/darija/dedupe" && method === "POST") {
         const body = await readJsonBody(req, maxBodyBytes);
-        const items = Array.isArray(body.addresses)
-          ? body.addresses.map((a, idx) =>
-              typeof a === "string"
-                ? { id: `addr-${idx + 1}`, rawAddress: a }
-                : (a as { id: string; rawAddress: string; city?: string; postcode?: string; phone?: string })
-            )
-          : [];
+        const items: Array<{ id: string; rawAddress: string; city?: string; postcode?: string; phone?: string }> = [];
+        if (Array.isArray(body.addresses)) {
+          body.addresses.forEach((a, idx) => {
+            if (typeof a === "string") {
+              items.push({ id: `addr-${idx + 1}`, rawAddress: a });
+            } else if (a && typeof a === "object" && !Array.isArray(a)) {
+              const rec = a as Record<string, unknown>;
+              if (typeof rec.rawAddress === "string") {
+                items.push({
+                  id: typeof rec.id === "string" && rec.id.trim() ? rec.id : `addr-${idx + 1}`,
+                  rawAddress: rec.rawAddress,
+                  ...(typeof rec.city === "string" ? { city: rec.city } : {}),
+                  ...(typeof rec.postcode === "string" ? { postcode: rec.postcode } : {}),
+                  ...(typeof rec.phone === "string" ? { phone: rec.phone } : {}),
+                });
+              }
+            }
+          });
+        }
         sendBody(req, res, 200, JSON.stringify(deduplicateAddresses(items)), "application/json", cors);
         return;
       }
@@ -843,13 +864,13 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
 
       // === v0.8 Geo Simulation ===
       if (p === "/v1/sim/hubs" && method === "GET") {
-        const k = Math.max(1, Math.min(8, Math.floor(Number(url.searchParams.get("k") ?? 3))));
+        const k = Math.max(1, Math.min(8, Math.floor(finiteParam(url.searchParams.get("k"), 3))));
         sendBody(req, res, 200, JSON.stringify(optimizeWarehouseHubs(k)), "application/json", cors);
         return;
       }
       if (p === "/v1/sim/solar" && method === "GET") {
         const city = url.searchParams.get("city") ?? "Ouarzazate";
-        const kwp = Number(url.searchParams.get("kwp") ?? 5);
+        const kwp = Math.max(0.1, finiteParam(url.searchParams.get("kwp"), 5));
         sendBody(
           req,
           res,
@@ -865,7 +886,7 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       }
       if (p === "/v1/sim/wind" && method === "GET") {
         const site = url.searchParams.get("site") ?? "dakhla";
-        const mw = Number(url.searchParams.get("mw") ?? 50);
+        const mw = Math.max(0.1, finiteParam(url.searchParams.get("mw"), 50));
         sendBody(req, res, 200, JSON.stringify(estimateWindFarmYield(site, mw)), "application/json", cors);
         return;
       }

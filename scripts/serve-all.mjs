@@ -145,6 +145,9 @@ function launcherHtml(port) {
 </html>`;
 }
 
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#070e18"/><polygon points="16,4 19,12 28,12 21,17 23,26 16,21 9,26 11,17 4,12 13,12" fill="none" stroke="#d4af37" stroke-width="2"/><polygon points="16,9 18,14 23,14 19,17 20,22 16,19 12,22 13,17 9,14 14,14" fill="#10b981"/></svg>`;
+const HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:";
+
 export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
   const apiServer = createKhartaServer({ host: "127.0.0.1", port: 0, maxRequestsPerMinute: 600 });
   await new Promise((r) => apiServer.listen(0, "127.0.0.1", r));
@@ -180,12 +183,23 @@ export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
       return;
     }
 
+    if (urlPath === "/favicon.ico") {
+      res.writeHead(200, {
+        "Content-Type": "image/svg+xml",
+        "Cache-Control": "public, max-age=86400",
+        "X-Content-Type-Options": "nosniff",
+      });
+      res.end(FAVICON_SVG);
+      return;
+    }
+
     if (urlPath === "/") {
       const html = launcherHtml(server.address()?.port ?? port);
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-cache",
         "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": HTML_CSP,
       });
       res.end(html);
       return;
@@ -202,14 +216,18 @@ export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
 
     let filePath = null;
     let isAppHtml = false;
+    let matchedPrefix = false;
 
     if (urlPath.startsWith("/data/")) {
+      matchedPrefix = true;
       filePath = safeResolve(DATA_DIR, urlPath.slice("/data/".length));
     } else if (urlPath.startsWith("/intel/")) {
+      matchedPrefix = true;
       filePath = safeResolve(INTEL_DIR, urlPath.slice("/intel/".length));
     } else {
       const m = /^\/(studio|intel-hub|zellige-lab|explorer|mobility|fiscal-lab)\/(.*)$/.exec(urlPath);
       if (m) {
+        matchedPrefix = true;
         const appDir = APPS[m[1]];
         const rel = m[2] || "index.html";
         filePath = safeResolve(appDir, rel);
@@ -218,8 +236,10 @@ export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
     }
 
     if (!filePath) {
-      res.writeHead(403, { "Content-Type": "text/plain", "X-Content-Type-Options": "nosniff" });
-      res.end("Forbidden");
+      const status = matchedPrefix ? 403 : 404;
+      const body = matchedPrefix ? "Forbidden" : "Not found";
+      res.writeHead(status, { "Content-Type": "text/plain", "X-Content-Type-Options": "nosniff" });
+      res.end(body);
       return;
     }
 
