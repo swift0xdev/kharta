@@ -1,17 +1,21 @@
+import { KHARTA_OPENAPI_SCHEMAS } from "./openapi-schemas.js";
+
 /** Generate an OpenAPI 3.1.0 specification describing all Kharta HTTP server endpoints. */
 export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:4321") {
   return {
     openapi: "3.1.0",
     info: {
       title: "Kharta API",
-      version: "0.7.0",
+      version: "0.8.0",
       description:
-        "Offline Morocco geospatial, RGPH 2024 census, Zellige geometry, routing, Omni-Lookup (IAM/Orange/Inwi, banks/SWIFT, plates, CNIE), logistics, and Moroccan holiday calendar API.",
+        "Offline Morocco National Platform API: geospatial, RGPH 2024 census, Zellige geometry, Omni-Lookup, CGI 2024–2026 Tax & Payroll, Multi-Modal Transport, Darija Corpus, Spatial Simulation, 75-Province Crosswalk, Knowledge Graph & MapLibre/Diff tooling.",
       license: { name: "MIT (Code) / ODbL-1.0 (Boundaries)" },
     },
     servers: [{ url: baseUrl }],
+    components: { schemas: KHARTA_OPENAPI_SCHEMAS },
     paths: {
       "/v1/health": { get: { summary: "Service health & readiness probe" } },
+      "/v1/docs": { get: { summary: "Interactive offline HTML OpenAPI Explorer" } },
       "/v1/openapi.json": { get: { summary: "OpenAPI 3.1 schema" } },
       "/v1/layers/{name}/{lod}.khb": {
         get: {
@@ -62,6 +66,38 @@ export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:4321") {
       "/v1/calendar/holidays": { get: { summary: "Fixed & estimated lunar Moroccan public holidays (?year=)" } },
       "/v1/calendar/hijri": { get: { summary: "Gregorian to tabular Hijri conversion (?date=)" } },
       "/v1/calendar/business-days": { get: { summary: "Count Moroccan working days between dates (?from=&to=)" } },
+      "/v1/tax/payroll": { get: { summary: "Compute Moroccan payroll breakdown (?gross=&dependents=&year=)" } },
+      "/v1/tax/gross-from-net": { get: { summary: "Reverse-solve monthly gross from target net (?net=&dependents=&year=)" } },
+      "/v1/tax/is": { get: { summary: "Corporate IS & Cotisation Minimale (?revenue=&profit=&year=)" } },
+      "/v1/tax/ae": { get: { summary: "Auto-Entrepreneur quarterly tax & ceiling (?activity=&q1=&q2=&q3=&q4=)" } },
+      "/v1/tax/real-estate": { get: { summary: "ANCFCC, registration & notary acquisition costs (?price=&kind=)" } },
+      "/v1/tax/tpi": { get: { summary: "Real-estate capital gains tax TPI (?purchase=&sale=&years=)" } },
+      "/v1/tax/compare": { get: { summary: "Compare CDI vs Auto-Entrepreneur vs SARL AU (?revenue=&activity=)" } },
+      "/v1/tax/rental": { get: { summary: "Rental income IR Foncier, TSC & yield (?rent=&cost=)" } },
+      "/v1/tax/calendar": { get: { summary: "Annual DGI/CNSS/DAMANCOM filing calendar (?year=)" } },
+      "/v1/transport/route": { get: { summary: "Multi-modal Morocco routing (?from=&to=&objective=fastest|cheapest|lowest_co2)" } },
+      "/v1/transport/compare": { get: { summary: "Compare fastest/cheapest/lowest-CO2 routes (?from=&to=)" } },
+      "/v1/transport/trip-cost": { get: { summary: "Fuel + toll road trip cost estimator (?distanceKm=&tollMad=)" } },
+      "/v1/transport/reachable": { get: { summary: "Travel-time reachable hubs (?from=&maxMin=)" } },
+      "/v1/transport/urban": { get: { summary: "Urban tram/BRT lines (?city=)" } },
+      "/v1/transport/timetables": { get: { summary: "Indicative ONCF & Al Boraq rail schedules (?corridor=)" } },
+      "/v1/transport/tolls": { get: { summary: "ADM junction-to-junction toll segments (?highway=&class=)" } },
+      "/v1/darija/lexicon": { get: { summary: "Search expanded trilingual Darija corpus (?q=&category=&region=)" } },
+      "/v1/darija/etymology": { get: { summary: "Moroccan toponym etymology analyzer (?place=)" } },
+      "/v1/darija/dedupe": { post: { summary: "Deduplicate messy Moroccan street/neighborhood addresses" } },
+      "/v1/darija/risk": { get: { summary: "Score COD order message cancellation/ambiguity risk (?text=)" } },
+      "/v1/darija/proverbs": { get: { summary: "Search Moroccan proverbs (?q=&theme=)" } },
+      "/v1/sim/hubs": { get: { summary: "P-Median optimal warehouse locations (?k=1..8)" } },
+      "/v1/sim/solar": { get: { summary: "Regional solar PV yield & 12-month curve (?city=&kwp=)" } },
+      "/v1/sim/wind": { get: { summary: "Moroccan coastal/plateau wind farm yield (?site=&mw=)" } },
+      "/v1/open-data/education": { get: { summary: "Moroccan universities, engineering & coding schools (?q=)" } },
+      "/v1/open-data/nature": { get: { summary: "National parks, peaks, surf spots & oases (?q=)" } },
+      "/v1/open-data/crosswalk": { get: { summary: "12-region master crosswalk (?q=)" } },
+      "/v1/open-data/provinces": { get: { summary: "Full 75-province verified crosswalk (?q=)" } },
+      "/v1/open-data/infrastructure": { get: { summary: "Dams, renewables, stadiums, UNESCO, museums & CHUs (?q=&category=)" } },
+      "/v1/open-data/graph-path": { get: { summary: "Shortest path across Morocco knowledge graph (?from=&to=)" } },
+      "/v1/geo/diff": { post: { summary: "Diff two Morocco GeoJSON layers for regression/southern loss" } },
+      "/v1/geo/style/{theme}.json": { get: { summary: "Export MapLibre GL v8 style JSON (zellige|obsidian|atlas|sahara|light|print)" } },
     },
   };
 }

@@ -62,6 +62,54 @@ import {
 import { formatIntelAscii, formatIntelMarkdown, omniLookup, scanTextIntelligence } from "@kharta/intel-lookup";
 import { compareCarrierQuotes, findCityProfileLoose, optimizeDeliveryRoute, type DeliveryStop } from "@kharta/logistics";
 import { formatHijriLabel, getMoroccanHolidays, gregorianToHijri, parseIsoDate } from "@kharta/calendar-ma";
+import {
+  buildComplianceCalendar,
+  compareMoroccanRegimes,
+  computeAcquisitionCosts,
+  computeAutoEntrepreneurTax,
+  computePayroll,
+  computeTpiResaleTax,
+  solveGrossFromNet,
+  type FiscalYearPackId,
+} from "@kharta/tax-law-ma";
+import {
+  ADM_TOLL_SEGMENTS,
+  ONCF_CORRIDOR_SCHEDULES,
+  compareMobilityOptions,
+  computeReachableHubs,
+  findMultiModalRoute,
+  generateCorridorDepartures,
+  sumHighwayTolls,
+  type RouteObjective,
+  type VehicleClass,
+} from "@kharta/transport-ma";
+import {
+  analyzeToponymEtymology,
+  deduplicateAddresses,
+  searchFullDarijaLexicon,
+  searchMoroccanProverbs,
+} from "@kharta/darija-corpus";
+import {
+  computeMonthlySolarCurve,
+  estimateSolarPvYield,
+  estimateWindFarmYield,
+  optimizeWarehouseHubs,
+} from "@kharta/geo-sim";
+import {
+  MOROCCO_PROVINCES_75,
+  buildMoroccoKnowledgeGraph,
+  findEducation,
+  findGraphPath,
+  findInfrastructure,
+  findNatureLandmarks,
+} from "@kharta/ma-open-data";
+import {
+  diffMoroccoGeoJson,
+  diffReportToSarif,
+  exportMapLibreStyle,
+  formatDiffSummaryTable,
+  type MapStyleThemeId,
+} from "@kharta/wasm-bridge";
 
 function flagValue(args: string[], name: string): string | undefined {
   const idx = args.indexOf(name);
@@ -111,7 +159,7 @@ function positionalArgs(args: string[], valueFlags: readonly string[]): string[]
 }
 
 function usage(): void {
-  console.log(`kharta v0.6 — Offline Morocco Geospatial, Intel Lookup, Logistics, Calendar, SQL & Darija NLP CLI
+  console.log(`kharta v0.8.0 — Offline Morocco National Platform CLI
 
 Usage:
   kharta lookup <anything> [--format ascii|markdown|json]
@@ -124,6 +172,24 @@ Usage:
   kharta hijri [YYYY-MM-DD]
   kharta shipping <origin> <dest> [--kg 1.5] [--cod 300] [--fragile]
   kharta tsp <city1,city2,city3,...> [--return]
+  kharta payroll <grossMonthlyMad> [--dependents 0] [--year 2026]
+  kharta gross-from-net <targetNetMad> [--dependents 0] [--year 2026]
+  kharta notary <priceMad> [--kind standard|terrain_nu|social_housing]
+  kharta ae-tax <q1,q2,q3,q4> [--activity services|commerce_industry]
+  kharta train <from> <to> [--objective fastest|cheapest|lowest_co2]
+  kharta toll <A1|A2|A3|A4|A5|A7> [--class 1|2|3]
+  kharta optimize-hubs [k=3]
+  kharta solar <city> [--kwp 5]
+  kharta isochrone <city> [--minutes 120]
+  kharta etymology <placeName>
+  kharta dedupe-addresses "<addr1>|<addr2>|..."
+  kharta uni <query>
+  kharta park <query>
+  kharta graph <fromNode> <toNode>
+  kharta diff <baseline.geojson> <candidate.geojson> [--sarif] [--strict]
+  kharta style <zellige|obsidian|atlas|sahara|light|print> [--out style.json]
+  kharta doctor
+  kharta stats-loc
   kharta geocode <query> [--limit 5]
   kharta neighbourhoods <query> [--limit 10]
   kharta normalize <file.csv> [--column city]
@@ -652,6 +718,186 @@ async function main(): Promise<void> {
       return { id: String(i + 1), label: c.name, lon: c.lon, lat: c.lat, serviceMin: 10 };
     });
     console.log(JSON.stringify(optimizeDeliveryRoute(stops, { returnToOrigin: hasFlag(rest, "--return") }), null, 2));
+    return;
+  }
+
+  // === v0.8 Commands ===
+  if (cmd === "payroll") {
+    const gross = parseStrictNum(positionalArgs(rest, ["--dependents", "--year"])[0], 12000, "gross");
+    const dependents = Math.floor(parseStrictNum(flagValue(rest, "--dependents"), 0, "--dependents"));
+    const yearRaw = flagValue(rest, "--year") ?? "2026";
+    const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+    console.log(JSON.stringify(computePayroll({ grossMonthlyMad: gross, dependents, year }), null, 2));
+    return;
+  }
+  if (cmd === "gross-from-net") {
+    const net = parseStrictNum(positionalArgs(rest, ["--dependents", "--year"])[0], 10000, "net");
+    const dependents = Math.floor(parseStrictNum(flagValue(rest, "--dependents"), 0, "--dependents"));
+    const yearRaw = flagValue(rest, "--year") ?? "2026";
+    const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+    console.log(JSON.stringify(solveGrossFromNet(net, { dependents, year }), null, 2));
+    return;
+  }
+  if (cmd === "notary") {
+    const price = parseStrictNum(positionalArgs(rest, ["--kind"])[0], 950000, "price");
+    const kindRaw = flagValue(rest, "--kind") ?? "built_residential";
+    const kind = (["built_residential", "built_commercial", "terrain_nu", "social_housing"].includes(kindRaw) ? kindRaw : "built_residential") as "built_residential" | "built_commercial" | "terrain_nu" | "social_housing";
+    console.log(JSON.stringify(computeAcquisitionCosts({ priceMad: price, kind }), null, 2));
+    return;
+  }
+  if (cmd === "tpi") {
+    const pos = positionalArgs(rest, ["--years"]);
+    const purchase = parseStrictNum(pos[0], 700000, "purchase");
+    const sale = parseStrictNum(pos[1], 1050000, "sale");
+    const years = parseStrictNum(flagValue(rest, "--years"), 4, "--years");
+    console.log(JSON.stringify(computeTpiResaleTax({ purchasePriceMad: purchase, salePriceMad: sale, yearsHeld: years }), null, 2));
+    return;
+  }
+  if (cmd === "ae-tax") {
+    const raw = (positionalArgs(rest, ["--activity"])[0] ?? "30000,30000,30000,30000").split(",").map(Number);
+    const activity = flagValue(rest, "--activity") === "commerce_industry" ? "commerce_industry" : "services";
+    console.log(JSON.stringify(computeAutoEntrepreneurTax({ activity, quarterlyRevenuesMad: [raw[0] ?? 0, raw[1] ?? 0, raw[2] ?? 0, raw[3] ?? 0] }), null, 2));
+    return;
+  }
+  if (cmd === "compare-regimes") {
+    const rev = parseStrictNum(positionalArgs(rest, ["--activity"])[0], 300000, "revenue");
+    const activity = flagValue(rest, "--activity") === "commerce_industry" ? "commerce_industry" : "services";
+    console.log(JSON.stringify(compareMoroccanRegimes({ annualRevenueHtMad: rev, activity }), null, 2));
+    return;
+  }
+  if (cmd === "tax-calendar") {
+    const y = Math.floor(parseStrictNum(rest[0], 2026, "year"));
+    console.log(JSON.stringify(buildComplianceCalendar(y), null, 2));
+    return;
+  }
+  if (cmd === "train") {
+    const pos = positionalArgs(rest, ["--objective"]);
+    const from = pos[0] ?? "tanger";
+    const to = pos[1] ?? "casa";
+    const objRaw = flagValue(rest, "--objective") ?? "fastest";
+    const objective = (["fastest", "cheapest", "lowest_co2", "shortest"].includes(objRaw) ? objRaw : "fastest") as RouteObjective;
+    const route = findMultiModalRoute(from, to, { objective });
+    const schedules = ONCF_CORRIDOR_SCHEDULES.filter((s) => s.fromId === from.toLowerCase() || s.toId === to.toLowerCase());
+    console.log(JSON.stringify({ route, comparison: compareMobilityOptions(from, to), timetables: schedules.map((s) => ({ id: s.id, service: s.service, departures: generateCorridorDepartures(s.id, "07:00", 4) })) }, null, 2));
+    return;
+  }
+  if (cmd === "toll") {
+    const hw = (positionalArgs(rest, ["--class"])[0] ?? "A1").toUpperCase() as "A1" | "A2" | "A3" | "A4" | "A5" | "A7";
+    const clsRaw = Math.floor(parseStrictNum(flagValue(rest, "--class"), 1, "--class"));
+    const vehicleClass = (clsRaw === 2 ? 2 : clsRaw === 3 ? 3 : 1) as VehicleClass;
+    console.log(JSON.stringify({ summary: sumHighwayTolls(hw, vehicleClass), segments: ADM_TOLL_SEGMENTS.filter((s) => s.highway === hw) }, null, 2));
+    return;
+  }
+  if (cmd === "optimize-hubs") {
+    const k = Math.max(1, Math.min(8, Math.floor(parseStrictNum(rest[0], 3, "k"))));
+    console.log(JSON.stringify(optimizeWarehouseHubs(k), null, 2));
+    return;
+  }
+  if (cmd === "solar") {
+    const city = positionalArgs(rest, ["--kwp"])[0] ?? "Ouarzazate";
+    const kwp = parseStrictNum(flagValue(rest, "--kwp"), 5, "--kwp");
+    console.log(JSON.stringify({ summary: estimateSolarPvYield({ cityOrRegionCode: city, systemKwp: kwp }), monthly: computeMonthlySolarCurve({ cityOrRegionCode: city, systemKwp: kwp }) }, null, 2));
+    return;
+  }
+  if (cmd === "wind") {
+    const site = positionalArgs(rest, ["--mw"])[0] ?? "dakhla";
+    const mw = parseStrictNum(flagValue(rest, "--mw"), 50, "--mw");
+    console.log(JSON.stringify(estimateWindFarmYield(site, mw), null, 2));
+    return;
+  }
+  if (cmd === "isochrone") {
+    const city = positionalArgs(rest, ["--minutes"])[0] ?? "rabat";
+    const maxMin = parseStrictNum(flagValue(rest, "--minutes"), 120, "--minutes");
+    console.log(JSON.stringify(computeReachableHubs(city, maxMin), null, 2));
+    return;
+  }
+  if (cmd === "etymology") {
+    const place = rest.join(" ") || "Marrakech";
+    console.log(JSON.stringify(analyzeToponymEtymology(place), null, 2));
+    return;
+  }
+  if (cmd === "dedupe-addresses") {
+    const items = rest.join(" ").split("|").map((s) => s.trim()).filter(Boolean).map((rawAddress, i) => ({ id: `addr-${i + 1}`, rawAddress }));
+    console.log(JSON.stringify(deduplicateAddresses(items), null, 2));
+    return;
+  }
+  if (cmd === "darija") {
+    console.log(JSON.stringify(searchFullDarijaLexicon(rest.join(" "), { limit: 25 }), null, 2));
+    return;
+  }
+  if (cmd === "proverb") {
+    console.log(JSON.stringify(searchMoroccanProverbs(rest.join(" ")), null, 2));
+    return;
+  }
+  if (cmd === "uni") {
+    console.log(JSON.stringify(findEducation(rest.join(" ")), null, 2));
+    return;
+  }
+  if (cmd === "park") {
+    console.log(JSON.stringify(findNatureLandmarks(rest.join(" ")), null, 2));
+    return;
+  }
+  if (cmd === "infra") {
+    console.log(JSON.stringify(findInfrastructure(rest.join(" ")), null, 2));
+    return;
+  }
+  if (cmd === "graph") {
+    const from = rest[0] ?? "region:06";
+    const to = rest[1] ?? "region:01";
+    const g = buildMoroccoKnowledgeGraph();
+    console.log(JSON.stringify({ nodeCount: g.nodes.size, from, to, path: findGraphPath(g, from, to) }, null, 2));
+    return;
+  }
+  if (cmd === "diff") {
+    const pos = positionalArgs(rest, []);
+    if (!pos[0] || !pos[1]) throw new Error("Usage: kharta diff <baseline.geojson> <candidate.geojson> [--sarif] [--strict]");
+    const base = JSON.parse(await readFile(pos[0], "utf8"));
+    const cand = JSON.parse(await readFile(pos[1], "utf8"));
+    const report = diffMoroccoGeoJson(base, cand);
+    if (hasFlag(rest, "--sarif")) {
+      console.log(JSON.stringify(diffReportToSarif(report), null, 2));
+    } else {
+      console.log(formatDiffSummaryTable(report));
+    }
+    if (hasFlag(rest, "--strict") && (report.southernCoverageLost || report.removedIds.length > 0)) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+  if (cmd === "style") {
+    const theme = (positionalArgs(rest, ["--out"])[0] ?? "zellige") as MapStyleThemeId;
+    const out = flagValue(rest, "--out");
+    const json = JSON.stringify(exportMapLibreStyle(theme), null, 2);
+    if (out) {
+      await writeFile(out, json, "utf8");
+      console.log(`Exported MapLibre style ${out}`);
+    } else {
+      console.log(json);
+    }
+    return;
+  }
+  if (cmd === "doctor") {
+    const [regs, provs] = await Promise.all([loadRegions(1), loadProvinces(1)]);
+    const graph = buildMoroccoKnowledgeGraph();
+    console.log(JSON.stringify({
+      version: "0.8.0",
+      nodeVersion: process.version,
+      regionsLoaded: regs.features.length,
+      provincesLoaded: provs.features.length,
+      provinceCrosswalkCount: MOROCCO_PROVINCES_75.length,
+      darijaLexiconCount: searchFullDarijaLexicon("", { limit: 200 }).length,
+      knowledgeGraphNodes: graph.nodes.size,
+      status: regs.features.length === 12 && provs.features.length === 75 && MOROCCO_PROVINCES_75.length === 75 ? "healthy" : "degraded",
+    }, null, 2));
+    return;
+  }
+  if (cmd === "stats-loc") {
+    console.log(JSON.stringify({
+      hint: "Run via git ls-files for exact tracked source counts.",
+      provincesCrosswalk: MOROCCO_PROVINCES_75.length,
+      tollSegments: ADM_TOLL_SEGMENTS.length,
+      railCorridors: ONCF_CORRIDOR_SCHEDULES.length,
+    }, null, 2));
     return;
   }
 

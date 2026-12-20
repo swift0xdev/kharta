@@ -1,6 +1,6 @@
 {
   "name": "@kharta/cli",
-  "version": "0.1.0",
+  "version": "0.8.0",
   "description": "Kharta command-line toolkit: geocode, normalize CSVs, inspect .khb layers, route hubs, export themed SVGs, audit Morocco GeoJSONs (SARIF), and run real benchmarks.",
   "type": "module",
   "license": "MIT",
@@ -28,6 +28,12 @@
     "@kharta/sql-engine": "0.4.0",
     "@kharta/nlp-darija": "0.4.0",
     "@kharta/charts": "0.4.0",
+    "@kharta/tax-law-ma": "0.8.0",
+    "@kharta/transport-ma": "0.8.0",
+    "@kharta/darija-corpus": "0.8.0",
+    "@kharta/geo-sim": "0.8.0",
+    "@kharta/ma-open-data": "0.8.0",
+    "@kharta/wasm-bridge": "0.8.0",
     "@kharta/renderer-svg": "0.1.0",
     "@kharta/geo-audit": "0.1.0"
   },

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kharta Fiscal &amp; Solar Lab v0.8 — Payroll, IS, AE, ANCFCC &amp; PV</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <div class="title">KHARTA <span class="ar" dir="rtl">خريطة</span> <span class="ver">Fiscal &amp; Solar Lab v0.8</span></div>
+          <div class="sub">CGI 2024–2026 Packs · Gross↔Net · Bulletin de Paie · AE/IS · ANCFCC Notary · Rooftop PV</div>
+        </div>
+      </div>
+      <nav class="nav" id="suite-nav"></nav>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="payroll" type="button">Payroll &amp; Payslip</button>
+      <button class="tab" data-tab="corp" type="button">Auto-Entrepreneur &amp; IS</button>
+      <button class="tab" data-tab="estate" type="button">Real-Estate &amp; Mortgage</button>
+      <button class="tab" data-tab="solar" type="button">Morocco Solar PV</button>
+    </div>
+
+    <main>
+      <section id="tab-payroll" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Salary &amp; Employer Cost Simulator</h2>
+            <p class="muted">Versioned reference pack — compute net take-home or invert a target net salary to exact gross within 0.01 MAD.</p>
+            <div class="form-grid">
+              <label>Mode
+                <select id="pay-mode">
+                  <option value="gross">From Gross → Net</option>
+                  <option value="net">From Net → Gross</option>
+                </select>
+              </label>
+              <label>Amount (MAD / mo)<input id="pay-amount" type="number" min="0" step="100" value="15000" /></label>
+              <label>CGI Year
+                <select id="pay-year">
+                  <option value="2026" selected>LF 2026</option>
+                  <option value="2025">LF 2025</option>
+                  <option value="2024">LF 2024</option>
+                </select>
+              </label>
+              <label>Dependents (0–6)<input id="pay-deps" type="number" min="0" max="6" value="0" /></label>
+              <label>Exempt Allow. (MAD)<input id="pay-exempt" type="number" min="0" step="100" value="1000" /></label>
+              <label>CIMR % (0–10)<input id="pay-cimr" type="number" min="0" max="10" step="0.5" value="3" /></label>
+              <label>Mutuelle (MAD)<input id="pay-mut" type="number" min="0" step="50" value="0" /></label>
+              <label>Loan Interest (MAD)<input id="pay-loan" type="number" min="0" step="100" value="0" /></label>
+            </div>
+            <div class="kpis" id="pay-kpis"></div>
+            <div class="callout" id="pay-diff"></div>
+            <div class="actions">
+              <button id="btn-payslip-preview" class="btn-primary" type="button">Render Bulletin de Paie</button>
+              <button id="btn-payslip-dl" class="btn-ghost" type="button">Download HTML</button>
+            </div>
+          </div>
+          <div class="card">
+            <div id="pay-donut"></div>
+            <div id="pay-table"></div>
+          </div>
+        </div>
+        <div id="payslip-wrap" class="card" style="margin-top:16px" hidden>
+          <iframe id="payslip-frame" class="iframe" title="Bulletin de Paie AR/FR"></iframe>
+        </div>
+      </section>
+
+      <section id="tab-corp" class="panel" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Auto-Entrepreneur Tracker</h2>
+            <p class="muted">Tracks annual ceiling (200k services / 500k commerce), quarterly filing, and LF 2023+ 30% single-client excess alert.</p>
+            <div class="form-grid">
+              <label>Activity
+                <select id="ae-act">
+                  <option value="services">Services (1% · 200k cap)</option>
+                  <option value="commerce_industry">Commerce/Industry (0.5% · 500k cap)</option>
+                </select>
+              </label>
+              <label>Q1 (MAD)<input id="ae-q1" type="number" value="40000" /></label>
+              <label>Q2 (MAD)<input id="ae-q2" type="number" value="45000" /></label>
+              <label>Q3 (MAD)<input id="ae-q3" type="number" value="50000" /></label>
+              <label>Q4 (MAD)<input id="ae-q4" type="number" value="35000" /></label>
+              <label>Top Single Client (MAD)<input id="ae-client" type="number" value="95000" /></label>
+            </div>
+            <div id="ae-out"></div>
+          </div>
+          <div class="card">
+            <h2>Corporate Tax (IS) &amp; Dividend Payout</h2>
+            <p class="muted">LF 2024–2026 IS convergence, Cotisation Minimale floor, quarterly acomptes &amp; dividend withholding.</p>
+            <div class="form-grid">
+              <label>Annual Revenue HT<input id="is-rev" type="number" value="1800000" step="50000" /></label>
+              <label>Taxable Profit<input id="is-prof" type="number" value="420000" step="10000" /></label>
+              <label>Fiscal Year
+                <select id="is-year">
+                  <option value="2026" selected>LF 2026 (20%/35%)</option>
+                  <option value="2025">LF 2025</option>
+                  <option value="2024">LF 2024</option>
+                </select>
+              </label>
+              <label>Dividend Payout %<input id="is-div" type="number" min="0" max="100" value="50" /></label>
+            </div>
+            <div id="is-out"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-estate" class="panel" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Property Acquisition Fees (ANCFCC &amp; Notary)</h2>
+            <div class="form-grid">
+              <label>Purchase Price (MAD)<input id="re-price" type="number" value="1200000" step="50000" /></label>
+              <label>Property Type
+                <select id="re-kind">
+                  <option value="built_residential">Residential Built (4%)</option>
+                  <option value="built_commercial">Commercial Built (4%)</option>
+                  <option value="terrain_nu">Bare Land / Terrain Nu (5%)</option>
+                  <option value="social_housing">Social Housing (3%)</option>
+                </select>
+              </label>
+              <label>Mortgage Loan (MAD)<input id="re-loan" type="number" value="800000" step="50000" /></label>
+              <label>Annual Rate %<input id="re-rate" type="number" value="4.75" step="0.05" /></label>
+              <label>Term (Years)<input id="re-years" type="number" value="20" min="1" max="30" /></label>
+            </div>
+            <div id="re-out"></div>
+          </div>
+          <div class="card">
+            <h2>TPI Resale Profit Tax Estimator</h2>
+            <div class="form-grid">
+              <label>Original Buy Price<input id="tpi-buy" type="number" value="900000" step="50000" /></label>
+              <label>Sale Price<input id="tpi-sell" type="number" value="1450000" step="50000" /></label>
+              <label>Years Held<input id="tpi-yrs" type="number" value="4" min="0" max="50" /></label>
+            </div>
+            <label class="chk"><input id="tpi-primary" type="checkbox" /> Primary residence (exempt ≥ 5 years)</label>
+            <div id="tpi-out" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-solar" class="panel" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Morocco Rooftop Solar PV Yield</h2>
+            <p class="muted">Regional clear-sky irradiation profiles across all 12 Moroccan regions (Ouarzazate, Dakhla, Laâyoune, Agadir, Marrakech, Casa, Tanger…).</p>
+            <div class="form-grid">
+              <label>Region / City
+                <select id="sol-city"></select>
+              </label>
+              <label>System Size (kWp)<input id="sol-kwp" type="number" value="5" min="0.5" max="100" step="0.5" /></label>
+              <label>Tariff (MAD/kWh)<input id="sol-tar" type="number" value="1.45" step="0.05" /></label>
+              <label>Capex / kWp (MAD)<input id="sol-capex" type="number" value="11500" step="500" /></label>
+            </div>
+            <div id="sol-kpis" class="kpis"></div>
+          </div>
+          <div class="card">
+            <div id="sol-chart"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./dist/fiscal-lab.js"></script>
+</body>
+</html>

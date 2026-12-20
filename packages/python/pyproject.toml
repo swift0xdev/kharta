@@ -1,6 +1,6 @@
 [project]
 name = "kharta-py"
-version = "0.1.0"
+version = "0.8.0"
 description = "Zero-dependency Python 3.13 SDK for Kharta: decode CRC32-verified .khb Morocco layers, multilingual AR/FR/Tifinagh/Arabizi search, point-in-region lookup, and SVG export."
 requires-python = ">=3.11"
 license = { text = "MIT" }

@@ -8,7 +8,7 @@ import { classifyCodIntent } from "../packages/nlp-darija/src/index.js";
 import { validateMoroccanIban, validateRib, buildRib } from "../packages/ma-standards/src/index.js";
 
 describe("v0.5 audit regression fixes", () => {
-  test("server guards version 0.7.0, missing .khb 404, empty lon/lat 400, NaN limit, non-object JSON & weak ETag", async () => {
+  test("server guards version 0.8.0, missing .khb 404, empty lon/lat 400, NaN limit, non-object JSON & weak ETag", async () => {
     const srv = createKhartaServer({ host: "127.0.0.1", port: 0, maxRequestsPerMinute: 200 });
     await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
     const addr = srv.address();
@@ -17,7 +17,7 @@ describe("v0.5 audit regression fixes", () => {
 
     try {
       const h = (await (await fetch(`${base}/v1/health`)).json()) as { version: string };
-      expect(h.version).toBe("0.7.0");
+      expect(h.version).toBe("0.8.0");
 
       const miss = await fetch(`${base}/v1/layers/communes/0.khb`);
       expect(miss.status).toBe(404);

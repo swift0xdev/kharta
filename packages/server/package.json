@@ -1,6 +1,6 @@
 {
   "name": "@kharta/server",
-  "version": "0.3.0",
+  "version": "0.8.0",
   "description": "Zero-dependency self-hosted HTTP/REST, .khb tile, Zellige, and OpenAPI 3.1 server for Kharta with ETag caching, gzip compression, rate limiting, and security headers.",
   "type": "module",
   "license": "MIT",
@@ -33,6 +33,12 @@
     "@kharta/sql-engine": "0.4.0",
     "@kharta/nlp-darija": "0.4.0",
     "@kharta/charts": "0.4.0",
+    "@kharta/tax-law-ma": "0.8.0",
+    "@kharta/transport-ma": "0.8.0",
+    "@kharta/darija-corpus": "0.8.0",
+    "@kharta/geo-sim": "0.8.0",
+    "@kharta/ma-open-data": "0.8.0",
+    "@kharta/wasm-bridge": "0.8.0",
     "@kharta/renderer-svg": "0.1.0"
   },
   "scripts": {

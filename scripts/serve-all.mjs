@@ -22,6 +22,8 @@ const APPS = {
   "intel-hub": resolve(ROOT, "apps", "intel-hub"),
   "zellige-lab": resolve(ROOT, "apps", "zellige-lab"),
   explorer: resolve(ROOT, "apps", "explorer"),
+  mobility: resolve(ROOT, "apps", "mobility"),
+  "fiscal-lab": resolve(ROOT, "apps", "fiscal-lab"),
 };
 
 const MIME = {
@@ -54,7 +56,9 @@ function rewriteAppLinks(html) {
     .replaceAll("http://127.0.0.1:4173", "/studio/")
     .replaceAll("http://127.0.0.1:4177", "/intel-hub/")
     .replaceAll("http://127.0.0.1:4175", "/zellige-lab/")
-    .replaceAll("http://127.0.0.1:4176", "/explorer/");
+    .replaceAll("http://127.0.0.1:4176", "/explorer/")
+    .replaceAll("http://127.0.0.1:4178", "/fiscal-lab/")
+    .replaceAll("http://127.0.0.1:4179", "/mobility/");
 }
 
 function launcherHtml(port) {
@@ -63,7 +67,7 @@ function launcherHtml(port) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Kharta v0.7 — Unified Morocco Suite</title>
+  <title>Kharta v0.8 — Unified Morocco Suite</title>
   <style>
     :root { --bg:#070e18; --card:#0f1b2b; --border:rgba(212,175,55,.28); --text:#f1f5f9; --muted:#94a3b8; --accent:#d4af37; --teal:#10b981; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -74,7 +78,8 @@ function launcherHtml(port) {
     h1 .ar { color:var(--accent); margin-left:8px; }
     .sub { color:var(--muted); font-size:13.5px; margin-top:4px; }
     .badge { font-family:ui-monospace,monospace; font-size:11px; color:var(--teal); border:1px solid rgba(16,185,129,.45); padding:5px 10px; border-radius:999px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(220px,1fr)); gap:14px; }
+    @media (max-width:780px) { .grid { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); } }
     a.card { text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; transition:transform .12s, border-color .15s; }
     a.card:hover { transform:translateY(-2px); border-color:var(--accent); }
     .tag { font-family:ui-monospace,monospace; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
@@ -92,7 +97,7 @@ function launcherHtml(port) {
         <h1>KHARTA <span class="ar" dir="rtl">خريطة</span></h1>
         <p class="sub">Unified Offline Morocco Geospatial, Identifier Intelligence &amp; Geometry Suite</p>
       </div>
-      <span class="badge">v0.7 · 127.0.0.1:${port} · 0 API KEYS</span>
+      <span class="badge">v0.8 · 127.0.0.1:${port} · 6 APPS · 0 API KEYS</span>
     </div>
     <div class="grid">
       <a class="card" href="/studio/">
@@ -102,8 +107,18 @@ function launcherHtml(port) {
       </a>
       <a class="card" href="/intel-hub/">
         <span class="tag">Omni-Lookup &amp; Registries</span>
-        <h2>Intel Hub v0.7</h2>
+        <h2>Intel Hub v0.8</h2>
         <p>IAM/Orange/Inwi telecom, plates (1–89), CNIE, banks/SWIFT, Text Scanner, Batch CSV &amp; shipping SLA.</p>
+      </a>
+      <a class="card" href="/mobility/">
+        <span class="tag">Multi-Modal &amp; Logistics</span>
+        <h2>Mobility Lab</h2>
+        <p>Al Boraq LGV, ONCF, ADM tolls, ferry/air routing, isochrone reach rings, K-hub optimizer &amp; knowledge graph.</p>
+      </a>
+      <a class="card" href="/fiscal-lab/">
+        <span class="tag">CGI 2024–2026 &amp; Solar</span>
+        <h2>Fiscal Lab</h2>
+        <p>Payroll Gross↔Net solver, Bulletin de Paie, AE/IS corporate tax, ANCFCC/notary/TPI &amp; regional solar PV.</p>
       </a>
       <a class="card" href="/explorer/">
         <span class="tag">HCP RGPH 2024 Atlas</span>
@@ -117,10 +132,12 @@ function launcherHtml(port) {
       </a>
     </div>
     <div class="api-row">
+      <a href="/v1/docs">GET /v1/docs (Explorer)</a>
       <a href="/v1/health">GET /v1/health</a>
       <a href="/v1/openapi.json">GET /v1/openapi.json</a>
-      <a href="/v1/lookup/omni?q=0700123456">GET /v1/lookup/omni?q=0700123456</a>
-      <a href="/v1/directory/banks">GET /v1/directory/banks</a>
+      <a href="/v1/tax/payroll?gross=12000">GET /v1/tax/payroll</a>
+      <a href="/v1/transport/route?from=tanger&amp;to=marrakech">GET /v1/transport/route</a>
+      <a href="/v1/open-data/crosswalk?q=06">GET /v1/open-data/crosswalk</a>
     </div>
     <p class="foot">100% local execution · Zero external API calls · CNDP Loi 09-08 safe</p>
   </div>
@@ -191,7 +208,7 @@ export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
     } else if (urlPath.startsWith("/intel/")) {
       filePath = safeResolve(INTEL_DIR, urlPath.slice("/intel/".length));
     } else {
-      const m = /^\/(studio|intel-hub|zellige-lab|explorer)\/(.*)$/.exec(urlPath);
+      const m = /^\/(studio|intel-hub|zellige-lab|explorer|mobility|fiscal-lab)\/(.*)$/.exec(urlPath);
       if (m) {
         const appDir = APPS[m[1]];
         const rel = m[2] || "index.html";
@@ -239,11 +256,13 @@ export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   startUnifiedServer().then(({ host, port }) => {
-    console.log(`[kharta:unified] v0.7 live at http://${host}:${port}`);
+    console.log(`[kharta:unified] v0.8 live at http://${host}:${port}`);
     console.log(`  Studio:      http://${host}:${port}/studio/`);
     console.log(`  Intel Hub:   http://${host}:${port}/intel-hub/`);
+    console.log(`  Mobility:    http://${host}:${port}/mobility/`);
+    console.log(`  Fiscal Lab:  http://${host}:${port}/fiscal-lab/`);
     console.log(`  Explorer:    http://${host}:${port}/explorer/`);
     console.log(`  Zellige Lab: http://${host}:${port}/zellige-lab/`);
-    console.log(`  REST API:    http://${host}:${port}/v1/openapi.json`);
+    console.log(`  API Docs:    http://${host}:${port}/v1/docs`);
   });
 }

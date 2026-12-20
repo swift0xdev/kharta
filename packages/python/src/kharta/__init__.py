@@ -145,7 +145,7 @@ class Kharta:
         return None
 
 
-from . import calendar_ma, charts, directory, logistics, lookup, nlp, sql
+from . import calendar_ma, charts, darija_lexicon, directory, geo_sim, logistics, lookup, nlp, open_data, sql, tax_ma, tax_pcge, transport
 
 __all__ = [
     "Kharta",
@@ -161,4 +161,10 @@ __all__ = [
     "lookup",
     "calendar_ma",
     "logistics",
+    "tax_ma",
+    "tax_pcge",
+    "transport",
+    "geo_sim",
+    "darija_lexicon",
+    "open_data",
 ]

@@ -30,7 +30,15 @@
     "packages/rtl-pdf",
     "packages/sql-engine",
     "packages/nlp-darija",
+    "packages/darija-corpus",
     "packages/charts",
+    "packages/tax-law-ma",
+    "packages/transport-ma",
+    "packages/geo-sim",
+    "packages/ma-open-data",
+    "packages/ui-kit",
+    "packages/worker-pool",
+    "packages/wasm-bridge",
     "packages/engine-2d",
     "packages/testing-kit",
     "packages/server",
@@ -46,7 +54,9 @@
     "apps/studio",
     "apps/zellige-lab",
     "apps/explorer",
-    "apps/intel-hub"
+    "apps/intel-hub",
+    "apps/fiscal-lab",
+    "apps/mobility"
   ],
   "scripts": {
     "pipeline:fetch": "node data-pipeline/fetch.mjs",

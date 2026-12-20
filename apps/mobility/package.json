@@ -1,0 +1,16 @@
+{
+  "name": "@kharta/mobility",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts --outfile dist/mobility.js --target browser --minify"
+  },
+  "dependencies": {
+    "@kharta/core": "0.1.0",
+    "@kharta/geo-sim": "0.8.0",
+    "@kharta/ma-open-data": "0.8.0",
+    "@kharta/transport-ma": "0.8.0",
+    "@kharta/ui-kit": "0.8.0"
+  }
+}

@@ -17,6 +17,37 @@ import { decodeMoroccanPlate } from "@kharta/ma-directory";
 import { omniLookup, scanTextIntelligence } from "@kharta/intel-lookup";
 import { compareCarrierQuotes } from "@kharta/logistics";
 import { getMoroccanHolidays } from "@kharta/calendar-ma";
+import {
+  compareMoroccanRegimes,
+  computeAcquisitionCosts,
+  computeAutoEntrepreneurTax,
+  computeCorporateIs,
+  computePayroll,
+  computeTpiResaleTax,
+  solveGrossFromNet,
+  type FiscalYearPackId,
+} from "@kharta/tax-law-ma";
+import {
+  compareMobilityOptions,
+  computeReachableHubs,
+  findMultiModalRoute,
+  type RouteObjective,
+} from "@kharta/transport-ma";
+import {
+  analyzeToponymEtymology,
+  deduplicateAddresses,
+  scoreCodOrderMessage,
+  searchFullDarijaLexicon,
+} from "@kharta/darija-corpus";
+import { estimateSolarPvYield, estimateWindFarmYield, optimizeWarehouseHubs } from "@kharta/geo-sim";
+import {
+  buildMoroccoKnowledgeGraph,
+  findEducation,
+  findGraphPath,
+  findInfrastructure,
+  findProvinceCrosswalk,
+} from "@kharta/ma-open-data";
+import { diffMoroccoGeoJson, exportMapLibreStyle, type MapStyleThemeId } from "@kharta/wasm-bridge";
 
 const TOOLS = [
   { name: "kharta_geocode", description: "Resolve Moroccan regions, provinces, communes, arrondissements, or postcodes across AR/FR/Tifinagh/Arabizi/typos.", inputSchema: { type: "object", properties: { query: { type: "string" }, limit: { type: "number", default: 5 } }, required: ["query"] } },
@@ -40,6 +71,21 @@ const TOOLS = [
   { name: "kharta_decode_plate", description: "Decode a Moroccan civil or special vehicle registration plate (e.g. 12345-أ-26, WW 12345, CD 12-4) to its prefecture/city/region.", inputSchema: { type: "object", properties: { plate: { type: "string" } }, required: ["plate"] } },
   { name: "kharta_shipping_quote", description: "Estimate Moroccan shipping Zones 1-4, volumetric/billable weight, SLA days, and COD fees across benchmark rate-card templates.", inputSchema: { type: "object", properties: { origin: { type: "string" }, destination: { type: "string" }, weightKg: { type: "number", default: 1 }, codAmountMad: { type: "number", default: 0 }, fragile: { type: "boolean", default: false } }, required: ["origin", "destination"] } },
   { name: "kharta_ma_holidays", description: "List official fixed national Moroccan holidays (incl. Yennayer 14 Jan) and estimated lunar Islamic holidays for a given Gregorian year.", inputSchema: { type: "object", properties: { year: { type: "number", default: 2026 } } } },
+  { name: "kharta_payroll_ma", description: "Compute Moroccan payroll (CNSS, AMO, IPE, IR, family deductions, net & employer cost) under CGI 2024–2026.", inputSchema: { type: "object", properties: { grossMonthlyMad: { type: "number" }, dependents: { type: "number", default: 0 }, year: { type: "string", enum: ["2024", "2025", "2026"], default: "2026" } }, required: ["grossMonthlyMad"] } },
+  { name: "kharta_gross_from_net", description: "Reverse-solve monthly gross salary in MAD needed for a target net salary.", inputSchema: { type: "object", properties: { targetNetMonthlyMad: { type: "number" }, dependents: { type: "number", default: 0 }, year: { type: "string", enum: ["2024", "2025", "2026"], default: "2026" } }, required: ["targetNetMonthlyMad"] } },
+  { name: "kharta_corporate_is", description: "Compute Moroccan corporate tax (IS), Cotisation Minimale & dividend withholding.", inputSchema: { type: "object", properties: { annualRevenueHtMad: { type: "number" }, taxableProfitMad: { type: "number" }, year: { type: "string", enum: ["2024", "2025", "2026"], default: "2026" } }, required: ["annualRevenueHtMad", "taxableProfitMad"] } },
+  { name: "kharta_ae_tax", description: "Track Moroccan Auto-Entrepreneur quarterly tax & annual revenue ceiling.", inputSchema: { type: "object", properties: { activity: { type: "string", enum: ["services", "commerce_industry"], default: "services" }, quarterlyRevenuesMad: { type: "array", items: { type: "number" } } }, required: ["quarterlyRevenuesMad"] } },
+  { name: "kharta_real_estate_tax", description: "Estimate Moroccan acquisition costs (registration, ANCFCC, notary) or resale TPI.", inputSchema: { type: "object", properties: { priceMad: { type: "number" }, propertyType: { type: "string", enum: ["standard", "terrain_nu", "social_housing"], default: "standard" }, purchasePriceMad: { type: "number" }, holdingYears: { type: "number" } }, required: ["priceMad"] } },
+  { name: "kharta_compare_regimes", description: "Compare CDI vs Auto-Entrepreneur vs SARL AU annual net take-home on a fixed budget.", inputSchema: { type: "object", properties: { annualRevenueHtMad: { type: "number" }, activity: { type: "string", enum: ["services", "commerce_industry"], default: "services" } }, required: ["annualRevenueHtMad"] } },
+  { name: "kharta_multimodal_route", description: "Compute offline multi-modal Morocco route (Al Boraq LGV, ONCF, ADM tolls, coach, air, ferry).", inputSchema: { type: "object", properties: { from: { type: "string" }, to: { type: "string" }, objective: { type: "string", enum: ["fastest", "cheapest", "lowest_co2", "shortest"], default: "fastest" } }, required: ["from", "to"] } },
+  { name: "kharta_reachable_hubs", description: "List Moroccan transport hubs reachable within maxMin minutes from origin.", inputSchema: { type: "object", properties: { from: { type: "string" }, maxMin: { type: "number", default: 120 } }, required: ["from"] } },
+  { name: "kharta_optimize_hubs", description: "Run population-weighted P-Median warehouse optimizer across Morocco's 12 regions.", inputSchema: { type: "object", properties: { k: { type: "number", default: 3 } } } },
+  { name: "kharta_renewable_yield", description: "Estimate regional rooftop solar PV yield or onshore wind farm annual energy output in Morocco.", inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["solar", "wind"], default: "solar" }, location: { type: "string" }, size: { type: "number", default: 5 } }, required: ["location"] } },
+  { name: "kharta_darija_lexicon", description: "Search expanded trilingual Darija/FR/AR/EN lexicon with regional dialect tags.", inputSchema: { type: "object", properties: { query: { type: "string" }, limit: { type: "number", default: 15 } }, required: ["query"] } },
+  { name: "kharta_toponym_etymology", description: "Analyze Amazigh/Arabic/Iberian etymology of Moroccan city & place names.", inputSchema: { type: "object", properties: { place: { type: "string" } }, required: ["place"] } },
+  { name: "kharta_dedupe_addresses", description: "Cluster and deduplicate messy Moroccan FR/AR/Arabizi addresses.", inputSchema: { type: "object", properties: { addresses: { type: "array", items: { type: "string" } } }, required: ["addresses"] } },
+  { name: "kharta_open_data_search", description: "Search verified 75-province crosswalk, universities, dams, renewables, stadiums, UNESCO & CHUs.", inputSchema: { type: "object", properties: { dataset: { type: "string", enum: ["provinces", "education", "infrastructure", "graph_path", "cod_risk", "style"] }, query: { type: "string" }, to: { type: "string" } }, required: ["dataset", "query"] } },
+  { name: "kharta_diff_geojson", description: "Diff baseline vs candidate Morocco GeoJSON layers for dropped regions or southern truncation.", inputSchema: { type: "object", properties: { baseline: { type: "object" }, candidate: { type: "object" } }, required: ["baseline", "candidate"] } },
 ];
 
 let spatialCache: Promise<{
@@ -197,6 +243,73 @@ async function handleCall(name: string, args: Record<string, unknown>) {
     const y = Number(args.year ?? 2026);
     return getMoroccanHolidays(Number.isFinite(y) ? Math.floor(y) : 2026);
   }
+  if (name === "kharta_payroll_ma") {
+    const yearRaw = String(args.year ?? "2026");
+    const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+    return computePayroll({ grossMonthlyMad: Number(args.grossMonthlyMad ?? 0), dependents: Number(args.dependents ?? 0), year });
+  }
+  if (name === "kharta_gross_from_net") {
+    const yearRaw = String(args.year ?? "2026");
+    const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+    return solveGrossFromNet(Number(args.targetNetMonthlyMad ?? 0), { dependents: Number(args.dependents ?? 0), year });
+  }
+  if (name === "kharta_corporate_is") {
+    const yearRaw = String(args.year ?? "2026");
+    const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+    return computeCorporateIs({ annualRevenueHtMad: Number(args.annualRevenueHtMad ?? 0), taxableProfitMad: Number(args.taxableProfitMad ?? 0), year });
+  }
+  if (name === "kharta_ae_tax") {
+    const arr = Array.isArray(args.quarterlyRevenuesMad) ? args.quarterlyRevenuesMad.map(Number) : [0, 0, 0, 0];
+    const activity = args.activity === "commerce_industry" ? "commerce_industry" : "services";
+    return computeAutoEntrepreneurTax({ activity, quarterlyRevenuesMad: [arr[0] ?? 0, arr[1] ?? 0, arr[2] ?? 0, arr[3] ?? 0] });
+  }
+  if (name === "kharta_real_estate_tax") {
+    const price = Number(args.priceMad ?? 0);
+    if (args.purchasePriceMad !== undefined && args.holdingYears !== undefined) {
+      return { acquisition: computeAcquisitionCosts({ priceMad: price }), tpi: computeTpiResaleTax({ purchasePriceMad: Number(args.purchasePriceMad), salePriceMad: price, yearsHeld: Number(args.holdingYears) }) };
+    }
+    const kindRaw = String(args.propertyType ?? "built_residential");
+    const kind = (["built_residential", "built_commercial", "terrain_nu", "social_housing"].includes(kindRaw) ? kindRaw : "built_residential") as "built_residential" | "built_commercial" | "terrain_nu" | "social_housing";
+    return computeAcquisitionCosts({ priceMad: price, kind });
+  }
+  if (name === "kharta_compare_regimes") {
+    const activity = args.activity === "commerce_industry" ? "commerce_industry" : "services";
+    return compareMoroccanRegimes({ annualRevenueHtMad: Number(args.annualRevenueHtMad ?? 300000), activity });
+  }
+  if (name === "kharta_multimodal_route") {
+    const from = String(args.from ?? "tanger");
+    const to = String(args.to ?? "marrakech");
+    const objRaw = String(args.objective ?? "fastest");
+    const objective = (["fastest", "cheapest", "lowest_co2", "shortest"].includes(objRaw) ? objRaw : "fastest") as RouteObjective;
+    return { route: findMultiModalRoute(from, to, { objective }), comparison: compareMobilityOptions(from, to) };
+  }
+  if (name === "kharta_reachable_hubs") return computeReachableHubs(String(args.from ?? "rabat"), Number(args.maxMin ?? 120));
+  if (name === "kharta_optimize_hubs") return optimizeWarehouseHubs(Math.max(1, Math.min(8, Math.floor(Number(args.k ?? 3)))));
+  if (name === "kharta_renewable_yield") {
+    if (args.mode === "wind") return estimateWindFarmYield(String(args.location ?? "dakhla"), Number(args.size ?? 50));
+    return estimateSolarPvYield({ cityOrRegionCode: String(args.location ?? "Ouarzazate"), systemKwp: Number(args.size ?? 5) });
+  }
+  if (name === "kharta_darija_lexicon") return searchFullDarijaLexicon(String(args.query ?? ""), { limit: Number(args.limit ?? 15) });
+  if (name === "kharta_toponym_etymology") return analyzeToponymEtymology(String(args.query ?? args.place ?? "Marrakech"));
+  if (name === "kharta_dedupe_addresses") {
+    const items = Array.isArray(args.addresses)
+      ? args.addresses.map((a, i) =>
+          typeof a === "string" ? { id: `addr-${i + 1}`, rawAddress: a } : (a as { id: string; rawAddress: string })
+        )
+      : [];
+    return deduplicateAddresses(items);
+  }
+  if (name === "kharta_open_data_search") {
+    const q = String(args.query ?? "");
+    const ds = String(args.dataset ?? "provinces");
+    if (ds === "education") return findEducation(q);
+    if (ds === "infrastructure") return findInfrastructure(q);
+    if (ds === "graph_path") return findGraphPath(buildMoroccoKnowledgeGraph(), q, String(args.to ?? "region:01"));
+    if (ds === "cod_risk") return scoreCodOrderMessage(q);
+    if (ds === "style") return exportMapLibreStyle((q || "zellige") as MapStyleThemeId);
+    return findProvinceCrosswalk(q);
+  }
+  if (name === "kharta_diff_geojson") return diffMoroccoGeoJson((args.baseline ?? {}) as { features?: never[] }, (args.candidate ?? {}) as { features?: never[] });
   throw new Error(`Unknown tool: ${name}`);
 }
 
@@ -214,7 +327,7 @@ rl.on("line", async (line) => {
 
   try {
     if (req.method === "initialize") {
-      send({ jsonrpc: "2.0", id: req.id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "kharta-mcp", version: "0.7.0" } } });
+      send({ jsonrpc: "2.0", id: req.id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "kharta-mcp", version: "0.8.0" } } });
     } else if (req.method === "tools/list") {
       send({ jsonrpc: "2.0", id: req.id, result: { tools: TOOLS } });
     } else if (req.method === "tools/call") {

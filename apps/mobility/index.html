@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kharta Mobility &amp; Logistics Optimizer v0.8 — Routes, Isochrones &amp; Warehouses</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <div class="title">KHARTA <span class="ar" dir="rtl">خريطة</span> <span class="ver">Mobility &amp; Hubs v0.8</span></div>
+          <div class="sub">Al Boraq LGV · ADM Tolls · Air &amp; Ferries · Reachability Isochrones · P-Median Warehouses · Knowledge Graph</div>
+        </div>
+      </div>
+      <nav class="nav" id="suite-nav"></nav>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="route" type="button">Multi-Modal Route</button>
+      <button class="tab" data-tab="iso" type="button">Isochrone Reach</button>
+      <button class="tab" data-tab="hubs" type="button">Warehouse Optimizer</button>
+      <button class="tab" data-tab="graph" type="button">Transit &amp; Knowledge Graph</button>
+    </div>
+
+    <main class="layout">
+      <section class="panel map-card">
+        <div class="map-head">
+          <strong id="map-caption">Verified Morocco Corridor Map (12 Regions · Albers MA)</strong>
+          <span class="muted">35.922°N → 20.770°N · Zero API Keys</span>
+        </div>
+        <div id="map-stage" class="map-stage"></div>
+      </section>
+
+      <section class="panel side-panel">
+        <div id="tab-route" class="pane">
+          <h2>Multi-Modal Route Planner</h2>
+          <div class="form-grid">
+            <label>Origin<select id="rt-from"></select></label>
+            <label>Destination<select id="rt-to"></select></label>
+            <label>Objective
+              <select id="rt-obj">
+                <option value="fastest">Fastest</option>
+                <option value="cheapest">Cheapest</option>
+                <option value="lowest_co2">Lowest CO2</option>
+                <option value="shortest">Shortest</option>
+              </select>
+            </label>
+            <label>Vehicle Class (ADM)
+              <select id="rt-cls">
+                <option value="1">Class 1 (Car)</option>
+                <option value="2">Class 2 (Van / Light Truck)</option>
+                <option value="3">Class 3 (Heavy Truck)</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions">
+            <button id="rt-gpx" class="btn-primary" type="button">Download GPX</button>
+            <button id="rt-geo" class="btn-ghost" type="button">Download GeoJSON</button>
+          </div>
+          <div id="rt-summary" class="kpis"></div>
+          <div id="rt-drive" class="callout"></div>
+          <div id="rt-legs"></div>
+        </div>
+
+        <div id="tab-iso" class="pane" hidden>
+          <h2>Reachability Isochrone</h2>
+          <p class="muted">Highlights every Moroccan hub reachable within the travel-time budget.</p>
+          <div class="form-grid">
+            <label>Origin Hub<select id="iso-from"></select></label>
+            <label>Max Time: <strong id="iso-min-lbl">240 min</strong><input id="iso-min" type="range" min="45" max="600" step="15" value="240" /></label>
+          </div>
+          <div id="iso-summary" class="kpis"></div>
+          <div id="iso-list" class="tbl-wrap"></div>
+        </div>
+
+        <div id="tab-hubs" class="pane" hidden>
+          <h2>P-Median Warehouse Optimizer</h2>
+          <p class="muted">Selects optimal fulfillment hubs weighted by official RGPH 2024 regional population.</p>
+          <div class="form-grid">
+            <label>Hubs (K): <strong id="hub-k-lbl">3 hubs</strong><input id="hub-k" type="range" min="1" max="6" step="1" value="3" /></label>
+          </div>
+          <div id="hub-summary" class="kpis"></div>
+          <div id="hub-list" class="tbl-wrap"></div>
+        </div>
+
+        <div id="tab-graph" class="pane" hidden>
+          <h2>Urban Transit &amp; Cross-Entity Graph</h2>
+          <div class="form-grid">
+            <label>Entity A<select id="kg-from"></select></label>
+            <label>Entity B<select id="kg-to"></select></label>
+          </div>
+          <div id="kg-out" class="callout"></div>
+          <h3 style="margin-top:14px;font-size:13.5px">Moroccan Tramway &amp; BRT Corridors</h3>
+          <div id="urban-list" class="tbl-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./dist/mobility.js"></script>
+</body>
+</html>

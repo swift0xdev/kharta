@@ -62,6 +62,57 @@ import {
   parseIsoDate,
 } from "@kharta/calendar-ma";
 import { buildOpenApiSpec } from "./openapi.js";
+import { renderApiDocsHtml } from "./docs-ui.js";
+import {
+  buildComplianceCalendar,
+  compareMoroccanRegimes,
+  computeAcquisitionCosts,
+  computeAutoEntrepreneurTax,
+  computeCorporateIs,
+  computePayroll,
+  computeRentalIncomeTax,
+  computeTpiResaleTax,
+  solveGrossFromNet,
+  type FiscalYearPackId,
+} from "@kharta/tax-law-ma";
+import {
+  ADM_TOLL_SEGMENTS,
+  ONCF_CORRIDOR_SCHEDULES,
+  compareMobilityOptions,
+  computeReachableHubs,
+  estimateRoadTripCost,
+  findMultiModalRoute,
+  listUrbanLinesByCity,
+  type RouteObjective,
+  type VehicleClass,
+} from "@kharta/transport-ma";
+import {
+  analyzeToponymEtymology,
+  deduplicateAddresses,
+  scoreCodOrderMessage,
+  searchDarijaCorpus,
+  searchFullDarijaLexicon,
+  searchMoroccanProverbs,
+  type DialectRegion,
+  type LexiconCategory,
+} from "@kharta/darija-corpus";
+import {
+  computeMonthlySolarCurve,
+  estimateSolarPvYield,
+  estimateWindFarmYield,
+  optimizeWarehouseHubs,
+} from "@kharta/geo-sim";
+import {
+  MOROCCO_REGION_CROSSWALK,
+  buildMoroccoKnowledgeGraph,
+  findEducation,
+  findGraphPath,
+  findInfrastructure,
+  findNatureLandmarks,
+  findProvinceCrosswalk,
+  type InfrastructureAsset,
+} from "@kharta/ma-open-data";
+import { diffMoroccoGeoJson, exportMapLibreStyle, type MapStyleThemeId } from "@kharta/wasm-bridge";
 
 export interface KhartaServerOptions {
   host?: string;
@@ -222,7 +273,11 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
       const p = url.pathname;
 
       if (p === "/v1/health") {
-        sendBody(req, res, 200, JSON.stringify({ status: "ok", version: "0.7.0" }), "application/json", cors);
+        sendBody(req, res, 200, JSON.stringify({ status: "ok", version: "0.8.0" }), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/docs") {
+        sendBody(req, res, 200, renderApiDocsHtml(`http://${host}:${port}`), "text/html; charset=utf-8", cors);
         return;
       }
       if (p === "/v1/openapi.json") {
@@ -624,6 +679,243 @@ export function createKhartaServer(options: KhartaServerOptions = {}): Server {
           "application/json",
           cors
         );
+        return;
+      }
+
+      // === v0.8 Tax, Payroll & Compliance ===
+      if (p === "/v1/tax/payroll" && method === "GET") {
+        const gross = Number(url.searchParams.get("gross") ?? 12000);
+        const dependents = Number(url.searchParams.get("dependents") ?? 0);
+        const yearRaw = url.searchParams.get("year") ?? "2026";
+        const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+        sendBody(req, res, 200, JSON.stringify(computePayroll({ grossMonthlyMad: gross, dependents, year })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/gross-from-net" && method === "GET") {
+        const net = Number(url.searchParams.get("net") ?? 10000);
+        const dependents = Number(url.searchParams.get("dependents") ?? 0);
+        const yearRaw = url.searchParams.get("year") ?? "2026";
+        const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+        sendBody(req, res, 200, JSON.stringify(solveGrossFromNet(net, { dependents, year })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/is" && method === "GET") {
+        const revenue = Number(url.searchParams.get("revenue") ?? 1000000);
+        const profit = Number(url.searchParams.get("profit") ?? 250000);
+        const yearRaw = url.searchParams.get("year") ?? "2026";
+        const year = (["2024", "2025", "2026"].includes(yearRaw) ? yearRaw : "2026") as FiscalYearPackId;
+        sendBody(req, res, 200, JSON.stringify(computeCorporateIs({ annualRevenueHtMad: revenue, taxableProfitMad: profit, year })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/ae" && method === "GET") {
+        const act = url.searchParams.get("activity") === "commerce_industry" ? "commerce_industry" : "services";
+        const q1 = Number(url.searchParams.get("q1") ?? 30000);
+        const q2 = Number(url.searchParams.get("q2") ?? 30000);
+        const q3 = Number(url.searchParams.get("q3") ?? 30000);
+        const q4 = Number(url.searchParams.get("q4") ?? 30000);
+        sendBody(req, res, 200, JSON.stringify(computeAutoEntrepreneurTax({ activity: act, quarterlyRevenuesMad: [q1, q2, q3, q4] })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/real-estate" && method === "GET") {
+        const price = Number(url.searchParams.get("price") ?? 950000);
+        const kindRaw = url.searchParams.get("kind") ?? "built_residential";
+        const kind = (["built_residential", "built_commercial", "terrain_nu", "social_housing"].includes(kindRaw) ? kindRaw : "built_residential") as "built_residential" | "built_commercial" | "terrain_nu" | "social_housing";
+        sendBody(req, res, 200, JSON.stringify(computeAcquisitionCosts({ priceMad: price, kind })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/tpi" && method === "GET") {
+        const purchase = Number(url.searchParams.get("purchase") ?? 700000);
+        const sale = Number(url.searchParams.get("sale") ?? 1050000);
+        const years = Number(url.searchParams.get("years") ?? 4);
+        sendBody(req, res, 200, JSON.stringify(computeTpiResaleTax({ purchasePriceMad: purchase, salePriceMad: sale, yearsHeld: years })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/compare" && method === "GET") {
+        const revenue = Number(url.searchParams.get("revenue") ?? 300000);
+        const activity = url.searchParams.get("activity") === "commerce_industry" ? "commerce_industry" : "services";
+        sendBody(req, res, 200, JSON.stringify(compareMoroccanRegimes({ annualRevenueHtMad: revenue, activity })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/rental" && method === "GET") {
+        const rent = Number(url.searchParams.get("rent") ?? 6500);
+        const cost = Number(url.searchParams.get("cost") ?? 1100000);
+        sendBody(req, res, 200, JSON.stringify(computeRentalIncomeTax({ monthlyRentMad: rent, propertyTotalCostMad: cost })), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/tax/calendar" && method === "GET") {
+        const year = Math.min(2100, Math.max(2020, Math.floor(Number(url.searchParams.get("year") ?? 2026))));
+        sendBody(req, res, 200, JSON.stringify(buildComplianceCalendar(year)), "application/json", cors);
+        return;
+      }
+
+      // === v0.8 Multi-Modal Transport ===
+      if (p === "/v1/transport/route" && method === "GET") {
+        const from = url.searchParams.get("from") ?? "tanger";
+        const to = url.searchParams.get("to") ?? "marrakech";
+        const objRaw = url.searchParams.get("objective") ?? "fastest";
+        const objective = (["fastest", "cheapest", "lowest_co2", "shortest"].includes(objRaw) ? objRaw : "fastest") as RouteObjective;
+        const route = findMultiModalRoute(from, to, { objective });
+        sendBody(req, res, route ? 200 : 404, JSON.stringify(route ?? { error: "Route not found" }), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/transport/compare" && method === "GET") {
+        const from = url.searchParams.get("from") ?? "tanger";
+        const to = url.searchParams.get("to") ?? "casa";
+        sendBody(req, res, 200, JSON.stringify(compareMobilityOptions(from, to)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/transport/trip-cost" && method === "GET") {
+        const from = url.searchParams.get("from") ?? "casa";
+        const to = url.searchParams.get("to") ?? "marrakech";
+        const passengers = Number(url.searchParams.get("passengers") ?? 1);
+        const est = estimateRoadTripCost(from, to, { passengers });
+        sendBody(req, res, est ? 200 : 404, JSON.stringify(est ?? { error: "Road route not found" }), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/transport/reachable" && method === "GET") {
+        const from = url.searchParams.get("from") ?? "rabat";
+        const maxMin = Number(url.searchParams.get("maxMin") ?? 120);
+        sendBody(req, res, 200, JSON.stringify(computeReachableHubs(from, maxMin)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/transport/urban" && method === "GET") {
+        const city = url.searchParams.get("city") ?? "";
+        sendBody(req, res, 200, JSON.stringify(listUrbanLinesByCity(city)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/transport/timetables" && method === "GET") {
+        const corridor = (url.searchParams.get("corridor") ?? "").toLowerCase();
+        const rows = corridor
+          ? ONCF_CORRIDOR_SCHEDULES.filter((s) => s.id.includes(corridor) || s.fromId.includes(corridor) || s.toId.includes(corridor))
+          : ONCF_CORRIDOR_SCHEDULES;
+        sendBody(req, res, 200, JSON.stringify(rows), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/transport/tolls" && method === "GET") {
+        const hw = (url.searchParams.get("highway") ?? "").toUpperCase();
+        const clsRaw = Number(url.searchParams.get("class") ?? 1);
+        const vehicleClass = (clsRaw === 2 ? 2 : clsRaw === 3 ? 3 : 1) as VehicleClass;
+        const segs = hw ? ADM_TOLL_SEGMENTS.filter((s) => s.highway === hw) : ADM_TOLL_SEGMENTS;
+        sendBody(req, res, 200, JSON.stringify({ vehicleClass, count: segs.length, segments: segs }), "application/json", cors);
+        return;
+      }
+
+      // === v0.8 Darija Corpus ===
+      if (p === "/v1/darija/lexicon" && method === "GET") {
+        const q = url.searchParams.get("q") ?? "";
+        const catRaw = url.searchParams.get("category");
+        const regRaw = url.searchParams.get("region");
+        const results = searchFullDarijaLexicon(q, {
+          ...(catRaw ? { category: catRaw as LexiconCategory } : {}),
+          ...(regRaw ? { region: regRaw as DialectRegion } : {}),
+          limit: 60,
+        });
+        sendBody(req, res, 200, JSON.stringify({ total: results.length, legacyCoreCount: searchDarijaCorpus("").length, results }), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/darija/etymology" && method === "GET") {
+        const place = url.searchParams.get("place") ?? "Marrakech";
+        sendBody(req, res, 200, JSON.stringify(analyzeToponymEtymology(place)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/darija/dedupe" && method === "POST") {
+        const body = await readJsonBody(req, maxBodyBytes);
+        const items = Array.isArray(body.addresses)
+          ? body.addresses.map((a, idx) =>
+              typeof a === "string"
+                ? { id: `addr-${idx + 1}`, rawAddress: a }
+                : (a as { id: string; rawAddress: string; city?: string; postcode?: string; phone?: string })
+            )
+          : [];
+        sendBody(req, res, 200, JSON.stringify(deduplicateAddresses(items)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/darija/risk" && method === "GET") {
+        const text = url.searchParams.get("text") ?? "";
+        sendBody(req, res, 200, JSON.stringify(scoreCodOrderMessage(text)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/darija/proverbs" && method === "GET") {
+        const q = url.searchParams.get("q") ?? "";
+        sendBody(req, res, 200, JSON.stringify(searchMoroccanProverbs(q)), "application/json", cors);
+        return;
+      }
+
+      // === v0.8 Geo Simulation ===
+      if (p === "/v1/sim/hubs" && method === "GET") {
+        const k = Math.max(1, Math.min(8, Math.floor(Number(url.searchParams.get("k") ?? 3))));
+        sendBody(req, res, 200, JSON.stringify(optimizeWarehouseHubs(k)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/sim/solar" && method === "GET") {
+        const city = url.searchParams.get("city") ?? "Ouarzazate";
+        const kwp = Number(url.searchParams.get("kwp") ?? 5);
+        sendBody(
+          req,
+          res,
+          200,
+          JSON.stringify({
+            summary: estimateSolarPvYield({ cityOrRegionCode: city, systemKwp: kwp }),
+            monthly: computeMonthlySolarCurve({ cityOrRegionCode: city, systemKwp: kwp }),
+          }),
+          "application/json",
+          cors
+        );
+        return;
+      }
+      if (p === "/v1/sim/wind" && method === "GET") {
+        const site = url.searchParams.get("site") ?? "dakhla";
+        const mw = Number(url.searchParams.get("mw") ?? 50);
+        sendBody(req, res, 200, JSON.stringify(estimateWindFarmYield(site, mw)), "application/json", cors);
+        return;
+      }
+
+      // === v0.8 Open Data & Knowledge Graph ===
+      if (p === "/v1/open-data/education" && method === "GET") {
+        sendBody(req, res, 200, JSON.stringify(findEducation(url.searchParams.get("q") ?? "")), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/open-data/nature" && method === "GET") {
+        sendBody(req, res, 200, JSON.stringify(findNatureLandmarks(url.searchParams.get("q") ?? "")), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/open-data/crosswalk" && method === "GET") {
+        const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+        const rows = q
+          ? MOROCCO_REGION_CROSSWALK.filter((r) => r.regionCode === q || r.nameFr.toLowerCase().includes(q) || r.chefLieu.toLowerCase().includes(q))
+          : MOROCCO_REGION_CROSSWALK;
+        sendBody(req, res, 200, JSON.stringify(rows), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/open-data/provinces" && method === "GET") {
+        sendBody(req, res, 200, JSON.stringify(findProvinceCrosswalk(url.searchParams.get("q") ?? "")), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/open-data/infrastructure" && method === "GET") {
+        const q = url.searchParams.get("q") ?? "";
+        const cat = url.searchParams.get("category") ?? undefined;
+        sendBody(req, res, 200, JSON.stringify(findInfrastructure(q, cat as InfrastructureAsset["category"] | undefined)), "application/json", cors);
+        return;
+      }
+      if (p === "/v1/open-data/graph-path" && method === "GET") {
+        const from = url.searchParams.get("from") ?? "region:06";
+        const to = url.searchParams.get("to") ?? "region:01";
+        const graph = buildMoroccoKnowledgeGraph();
+        sendBody(req, res, 200, JSON.stringify({ from, to, path: findGraphPath(graph, from, to) }), "application/json", cors);
+        return;
+      }
+
+      // === v0.8 Geo Diff & MapLibre Styles ===
+      if (p === "/v1/geo/diff" && method === "POST") {
+        const body = await readJsonBody(req, maxBodyBytes);
+        const baseline = (body.baseline ?? {}) as { features?: never[] };
+        const candidate = (body.candidate ?? {}) as { features?: never[] };
+        sendBody(req, res, 200, JSON.stringify(diffMoroccoGeoJson(baseline, candidate)), "application/json", cors);
+        return;
+      }
+      const styleMatch = /^\/v1\/geo\/style\/(zellige|obsidian|atlas|sahara|light|print)\.json$/.exec(p);
+      if (styleMatch && method === "GET") {
+        sendBody(req, res, 200, JSON.stringify(exportMapLibreStyle(styleMatch[1] as MapStyleThemeId), null, 2), "application/json", cors);
         return;
       }
 

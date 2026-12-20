@@ -1,0 +1,15 @@
+{
+  "name": "@kharta/fiscal-lab",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts --outfile dist/fiscal-lab.js --target browser --minify"
+  },
+  "dependencies": {
+    "@kharta/charts": "0.4.0",
+    "@kharta/geo-sim": "0.8.0",
+    "@kharta/tax-law-ma": "0.8.0",
+    "@kharta/ui-kit": "0.8.0"
+  }
+}

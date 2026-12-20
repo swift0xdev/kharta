@@ -254,3 +254,94 @@ kharta/
 38. `@kharta/charts`: guard zero/negative/NaN inputs across `renderBarChart`, `renderDonutChart`, `renderRadarChart`, `renderWaterfallChart`, `renderLorenzCurve`, and `renderSparkline`.
 39. `packages/python/src/kharta`: sync `standards.py` (`validate_iban` + bank hint parity), `sql.py` safe numeric compare, `nlp.py` Arabic `أكد` word boundary matching TS fix!
 40. Add regression tests in `tests/v5-fixes.test.ts` covering server edge cases, finance guards, SQL empty-string coercions, CSV RFC-4180, XSS escaping helper, and Python `أكدال` boundary!
+
+---
+
+## v0.8 "National Platform" Expansion Plan (`+15k–18k` Real LOC · `~2×` Footprint)
+
+> **Baseline (`v0.7.0`, commit `9fcea53`):** `35,482` pure code + test lines (`211` files) · `34` workspaces + `kharta-py` · `4` web apps on `:4170` · `8.73 MB` Git tracked (`4.16 MB` data, `1.58 MB` source/docs, `2.99 MB` assets) · `36.5 MB` server RAM · `141` Bun tests + `16` Pytest.
+>
+> **Target (`v0.8.0`):** **`~52,000–54,000` pure code + test lines** (`+17.5k` real LOC) · **`42` workspaces + `kharta-py` v0.8** · **`6` web apps on `:4170`** · **`~16–19 MB` Git tracked** (optional curated open data + SIL OFL Tifinagh font subset + fresh v0.8 screenshots) · **`< 75 MB` server RAM** (lazy-loaded packs) · **`240+` Bun tests + `35+` Pytest**.
+>
+> **Strict Rules:** Verified open public data only, zero fabricated private company/citizen records, zero cloud API keys, CNDP Loi 09-08 safe by default, exact `regions.geojson` (`12/12` regions, Tanger → Lagouira) never altered or AI-approximated.
+
+### Phase 1 — `@kharta/tax-law-ma` (`~2,400` LOC)
+**Fiscal, Payroll, Social & Real-Estate Compliance Engine (Versioned Rule Packs `2024 / 2025 / 2026`)**
+- Versioned Moroccan `CGI` snapshots: progressive `IS` corporate brackets, `IR` monthly/annual brackets, family deductions, `CNSS`, `AMO`, `CIMR`, `IPE`, and `TFP` employee + employer cost splits.
+- **Gross ↔ Net reverse solver** (bounded bisection to `0.01 MAD`) + target annual net planner.
+- **Auto-Entrepreneur (AE)** quarterly revenue ceiling tracker (`200k` services / `500k` commerce & industry), tax liability (`1%` / `0.5%`), and filing calendar.
+- **TVA deduction & prorata ledger** + `Simpl-IS` / `Simpl-IR` structural JSON/XML validators.
+- **Real-Estate Acquisition Calculator**: `Droits d'enregistrement`, `ANCFCC` Conservation Foncière fees, notary fee bands, timbre, and social/economic housing presets.
+- Printable BiDi **Arabic/French `Bulletin de Paie`** HTML/CSS generator (reusing `@kharta/rtl-pdf` escaping & MAD wording).
+- *Exit gate:* bracket boundary invariants, gross↔net round-trip within `0.02 MAD`, `AE` threshold transitions, XSS-escaped payslip output.
+
+### Phase 2 — `@kharta/transport-ma` (`~2,500` LOC)
+**Offline Multi-Modal Morocco Mobility, Rail, Highway, Port & Air Routing Graph**
+- Verified topology graphs: **ONCF + Al Boraq LGV** stations & lines, **ADM Autoroute** segments with vehicle Class `1/2/3` toll estimates, major **CTM/Supratours** corridors, **Tanger Med / Nador / Casa** ferry links, **ONDA** domestic air corridors, and urban tram/BRT networks (`Casablanca`, `Rabat-Salé`, `Agadir`, `Tanger`).
+- Multi-objective `A*` / `Dijkstra` router (`fastest`, `cheapest`, `lowest-co2`) outputting step-by-step transfers, fuel + toll cost breakdown, carbon footprint (`g CO2`), GeoJSON `LineString` + GPX export.
+- Multi-depot **vehicle routing** extensions (time-window warnings + capacity-constrained parcel assignment feeding `@kharta/logistics`).
+- *Exit gate:* symmetric/acyclic corridor checks, deterministic leg costs, zero disconnected core hubs, GPX/GeoJSON validity.
+
+### Phase 3 — `@kharta/darija-corpus` (`~2,600` LOC)
+**Deep Moroccan Linguistics, IRCAM Tifinagh, Dialect Variants & E-Commerce Dialog Intelligence**
+- Expanded trilingual **Darija ↔ French ↔ Arabic ↔ English** lexicon (`1,200+` terms across commerce, delivery, banking, tech, dates, numbers, and daily speech with regional dialect tags: Casa/Rabat, Shamal/Tanger, Oriental, Souss/Marrakech).
+- Complete **IRCAM Neo-Tifinagh ↔ Latin ↔ Arabic** converter + **Moroccan toponym etymology analyzer** (`Aït`, `Bou`, `Tizi`, `Oued`, `Ighrem`, `Aghbalou`, `Assif`, `Adrar`, `Dar`, `Bni`, `Ksar`, `Kasbah`, `Sidi`, `Moulay`, `Tiflet`).
+- **Messy address deduplicator & normalizer** (clusters spelling variants like `Maarif / المعاريف / M3arif`, `HH / Hay Hassani`, `Anfa`, `Agdal` using phonetic + token Jaccard + postcode priors).
+- **COD queue risk/urgency/sentiment scorer** (flags cancellation signals, address ambiguity, phone mismatches, and multi-turn dialog slot carry-over).
+- *Exit gate:* golden corpus tests covering all 4 regional dialects, round-trip Tifinagh mappings, false-positive guard on city/district names.
+
+### Phase 4 — `@kharta/geo-sim` (`~2,300` LOC)
+**Spatial Simulation, Isochrones, Solar PV Yield & Warehouse Site Optimization**
+- **P-Median Hub Optimizer**: pick the optimal `K` fulfillment warehouses (`K = 1..8`) from Moroccan cities/provinces to minimize population-weighted RGPH 2024 shipping distance & Zone 1–4 cost across the country.
+- **Voronoi / Thiessen service-area partitioning** + **Huff gravity retail-catchment model** using verified population & business density.
+- **Travel-time isochrone rings** (`15 / 30 / 60 / 120 min`) computed over the `@kharta/transport-ma` corridor graph around any hub, hospital, port, or airport.
+- **Elevation/DEM grid sampler** (bilinear interpolation, slope, aspect, hillshade, line-of-sight viewshed) supporting user-imported GeoJSON/CSV elevation grids.
+- **Morocco Solar Irradiance & PV Yield Estimator** (latitude/season clear-sky model by region, optimal panel tilt, kWh/year, MAD payback).
+- *Exit gate:* monotonic isochrone containment, deterministic K-hub convergence improving over random baseline, physical bounds on solar tilt/yield.
+
+### Phase 5 — `@kharta/ma-open-data` (`~2,100` LOC)
+**Structured Public Reference Catalogs & Unified Morocco Knowledge Graph**
+- **Higher education & vocational directory**: public universities, engineering schools (`EMI`, `ENSIAS`, `INPT`, `EHTP`, `ENSEM`, `ENSA`, `EST`, `ENCG`, `FST`, `OFPPT` hubs).
+- **Full `75`-province master crosswalk**: links province code → region → chef-lieu → plate code(s) → CNIE prefix(es) → postcode prefix → RC/TPI tribunal → CRI → nearest airport/port/ONCF hub.
+- **Cultural, nature & craft atlas**: medinas, kasbahs, valleys, national parks, mountain peaks, coastal/surf regions, and regional artisan heritage (public non-personal data).
+- **Typed Cross-Entity Knowledge Graph**: BFS/shortest-path relationship explorer connecting any two Moroccan entities (`City`, `Region`, `Province`, `Bank`, `Operator`, `Airport`, `Port`, `Station`, `Court`, `University`, `Zone`, `Park`).
+- Optional **curated open-data JSON packs** (checksummed in `data-pipeline/manifest-v8.json`) lifting rich offline data coverage by `~2×`.
+- *Exit gate:* zero dangling foreign keys across the crosswalk, every entity linked to a verified region/province code.
+
+### Phase 6 — `@kharta/ui-kit` + 2 New Web Apps (`apps/mobility`, `apps/fiscal-lab`) (`~2,400` LOC)
+- **`@kharta/ui-kit`**: shared theme variables, BiDi plate/RIB/ICE formatters, accessible modal/toast primitives, sortable/paginated table widget, and unified cross-app navigation bar (plus bundled SIL OFL `Noto Sans Tifinagh` subset fixing headless/Linux glyph boxes!).
+- **`apps/mobility` (`/mobility/` on `:4170`)**: interactive **Route, Isochrone & Warehouse Optimizer** — click any two cities for rail/highway/toll/fuel/CO2 comparison, visualize `30/60/120 min` reach rings, and run live `K`-hub warehouse optimization on the verified Morocco map!
+- **`apps/fiscal-lab` (`/fiscal-lab/` on `:4170`)**: interactive **Payroll, Tax, Real-Estate & Auto-Entrepreneur Studio** — live Gross↔Net sliders, `CNSS`/`AMO`/`IR` donut breakdown, AE quarterly tracker, `ANCFCC`/notary acquisition calculator, and 1-click printable AR/FR **`Bulletin de Paie`**.
+- **Unified Launcher v0.8 (`:4170`)**: upgrades dashboard to **6 web apps**, global `Ctrl+K` jump, and offline interactive REST API explorer at **`/v1/docs`**.
+- *Exit gate:* zero horizontal overflow at `1280×720` and `1440×900`, Light/Dark theme parity, live headless Brave screenshot audit.
+
+### Phase 7 — Performance, Interchange Codecs v2 & PR Diff Tooling (`~1,400` LOC)
+- **`@kharta/worker-pool`**: browser Web Worker / Node worker-thread pool offloading `100k`-row CSV matching, `50k`-line batch audits, Voronoi partitions, and warehouse optimization off the UI thread.
+- **MapLibre / Mapbox Style JSON Exporter**: export all 6 Kharta themes (`Zellige`, `Obsidian`, `Atlas`, `Sahara`, `Light`, `Print`) as portable style JSONs.
+- **GeoJSON Diff & Merge Engine** (`kharta diff a.geojson b.geojson`): detects removed southern regions, shifted vertices, added/dropped communes, emitting terminal tables + SVG visual diff + SARIF PR annotations.
+- **Optional WASM Kernel Interface** (`@kharta/wasm-bridge`): typed acceleration interface for `.khb` decode / R-tree / fuzz search with automatic pure-TS fallback (zero Rust requirement).
+- *Exit gate:* worker parity with main thread, deterministic style JSON schema validation, diff catches intentional polygon mutations.
+
+### Phase 8 — Ecosystem Parity, Verification, Docs & `v0.8.0` Release (`~1,800` LOC)
+- **`@kharta/cli` v0.8**: `+18` commands (`payroll`, `gross-from-net`, `notary`, `ae-tax`, `train`, `toll`, `optimize-hubs`, `solar`, `isochrone`, `etymology`, `dedupe-addresses`, `uni`, `park`, `graph`, `diff`, `style`, `doctor`, `stats-loc`).
+- **`@kharta/server` v0.8**: OpenAPI `3.1` bumped to **`0.8.0`** with `~30` new endpoints + built-in offline API Explorer at `/v1/docs`.
+- **`@kharta/mcp` v0.8**: **`21 → 36` tools** exposing payroll, multi-modal routing, hub optimization, toponym etymology, address deduplication, knowledge graph queries, and GeoJSON diffing.
+- **`packages/python` (`kharta-py` v0.8)**: new `tax_ma.py`, `transport.py`, `geo_sim.py`, `darija_lexicon.py`, and `open_data.py` with automated TS ↔ Python cross-language parity checks.
+- **Docs, Screenshots & Release**: refresh `README.md` with exact `git ls-files` LOC count (`~53k`), new `apps/mobility` & `apps/fiscal-lab` screenshots, updated exact `regions.geojson` hero banner, new technical guides (`TAX_LAW_MA.md`, `TRANSPORT_MA.md`, `GEO_SIM.md`, `DARIJA_CORPUS.md`), `240+` Bun tests, `35+` Pytest tests, green GitHub Actions CI, and tagged **`v0.8.0` GitHub Release**.
+
+### Execution Order & Milestone Checkpoints
+1. **Milestone A (`Phases 1 + 2`):** `@kharta/tax-law-ma` + `@kharta/transport-ma` → build & tests green (`~+4.9k` LOC).
+2. **Milestone B (`Phases 3 + 4`):** `@kharta/darija-corpus` + `@kharta/geo-sim` → build & tests green (`~+4.9k` LOC).
+3. **Milestone C (`Phases 5 + 6`):** `@kharta/ma-open-data` + `@kharta/ui-kit` + `apps/mobility` + `apps/fiscal-lab` + launcher v0.8 (`~+4.5k` LOC).
+4. **Milestone D (`Phases 7 + 8`):** `@kharta/worker-pool` + diff/style codecs + CLI/API/MCP/Python v0.8 + `240+` tests + live Brave QA + `v0.8.0` release (`~+3.2k` LOC).
+
+### Rough Target Impact
+| Metric | `v0.7.0` (Current) | `v0.8.0` (Target) |
+| --- | ---: | ---: |
+| Pure code + tests (`git ls-files`) | `35,482` lines | **`~52,000–54,000` lines** (`+17.5k`) |
+| Workspaces | `34` + `kharta-py` | **`42`** + `kharta-py` |
+| Interactive Web Apps (`:4170`) | `4` | **`6`** (`+ Mobility`, `+ Fiscal Lab`) + `/v1/docs` |
+| MCP Tools | `21` | **`36`** |
+| Automated Tests (Bun + Pytest) | `141 + 16` | **`240+` + `35+`** |
+| Tracked Repo Size | `8.73 MB` | **`~16–19 MB`** (`~2×`, zero bloated deps) |
+| Unified Server RAM (`:4170`) | `36.5 MB` | **`< 75 MB`** (lazy-loaded data packs) |

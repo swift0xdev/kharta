@@ -9,16 +9,16 @@
 *Every map library gets Morocco wrong. Kharta gets every region, border, province, commune, script, census metric, Moroccan standard, and pixel right — 100% offline, zero API keys, sub-millisecond.*
 
 [![Made in Morocco](https://img.shields.io/badge/Made%20in-Morocco%20%F0%9F%87%B2%F0%9F%87%A6-060c16?style=for-the-badge&labelColor=000000&color=C1272D)](https://github.com/swift0xdev/kharta)
-[![Version v0.7](https://img.shields.io/badge/Release-v0.7.0-060c16?style=for-the-badge&labelColor=000000&color=D4AF37)](#whats-inside)
+[![Version v0.8](https://img.shields.io/badge/Release-v0.8.0-060c16?style=for-the-badge&labelColor=000000&color=D4AF37)](#whats-inside)
 [![License MIT + ODbL](https://img.shields.io/badge/Code-MIT%20%7C%20Data-ODbL--1.0-060c16?style=for-the-badge&labelColor=000000&color=006233)](ATTRIBUTION.md)
 [![Offline](https://img.shields.io/badge/Offline-0%20API%20Keys-060c16?style=for-the-badge&labelColor=000000&color=0EA5E9)](#benchmarks)
-[![Tests](https://img.shields.io/badge/Tests-141%20Bun%20%2B%2016%20Pytest-060c16?style=for-the-badge&labelColor=000000&color=10B981)](#verification--benchmarks)
+[![Tests](https://img.shields.io/badge/Tests-191%20Bun%20%2B%2028%20Pytest-060c16?style=for-the-badge&labelColor=000000&color=10B981)](#verification--benchmarks)
 
 <br/>
 
 <img src="docs/assets/kharta-hero.png" alt="Kharta Hero — Full verified Morocco map rendered directly from regions.geojson (Albers MA)" width="100%" />
 
-<sub><em>Hero banner rendered mathematically from verified <code>packages/data/data/regions.geojson</code> (Albers MA, all 12 regions, 35.922°N → 20.770°N) · Screenshots below are captured live from Kharta v0.7 at <code>127.0.0.1:4170</code>.</em></sub>
+<sub><em>Hero banner rendered mathematically from verified <code>packages/data/data/regions.geojson</code> (Albers MA, all 12 regions, 35.922°N → 20.770°N) · Screenshots below are captured live from Kharta v0.8 at <code>127.0.0.1:4170</code>.</em></sub>
 
 <p>
   <a href="#run-in-60-seconds"><strong>Quick Start</strong></a> ·
@@ -26,7 +26,7 @@
   <a href="#how-to-use-every-app"><strong>Usage Guide</strong></a> ·
   <a href="#cli-cheat-sheet"><strong>CLI</strong></a> ·
   <a href="#rest-api--mcp--python"><strong>API / MCP / Python</strong></a> ·
-  <a href="#architecture-34-workspaces"><strong>Packages</strong></a> ·
+  <a href="#architecture-44-workspaces"><strong>Packages</strong></a> ·
   <a href="#darija-tldr"><strong>بالدارجة</strong></a>
 </p>
 
@@ -42,7 +42,7 @@ Most mapping stacks ship truncated borders, broken Arabic/Tifinagh shaping, outd
 
 - **Complete verified territory** (`35.922°N → 20.770°N`, `-17.105°W → -0.999°W`): `12` official regions, `75` provinces/prefectures (`83` units in census tables), `1,502` commune polygons (`1,503` economic records), `41` arrondissements, `1,445` Poste Maroc postcodes, and `10,471` neighbourhoods.
 - **Zero cloud, zero API keys, CNDP Loi 09-08 aware**: every map render, CSV join, ID validation, PII masking pass, Darija transliteration, and shipping quote executes locally inside your browser, Node/Bun runtime, or Python environment.
-- **One command launches everything**: `npm run serve:all` serves **4 interactive web apps + OpenAPI 3.1 REST API** from `http://127.0.0.1:4170`.
+- **One command launches everything**: `npm run serve:all` serves **6 interactive web apps + 77-endpoint OpenAPI 3.1 REST API + offline `/v1/docs` Explorer** from `http://127.0.0.1:4170` (`~62 MB` RAM).
 
 ---
 
@@ -65,20 +65,22 @@ Now open your browser at **`http://127.0.0.1:4170`** — you will land on the un
 
 | App | URL | What it does |
 | --- | --- | --- |
-| **Suite Launcher** | `http://127.0.0.1:4170/` | Central dashboard linking all apps and live REST endpoints |
+| **Suite Launcher** | `http://127.0.0.1:4170/` | Central dashboard linking all 6 apps and live REST endpoints |
 | **Kharta Studio** | `http://127.0.0.1:4170/studio/` | Interactive 2D/3D WebGL2 Morocco map, CSV mapper, ID Checker & Workbench |
-| **Intel Hub v0.7** | `http://127.0.0.1:4170/intel-hub/` | Offline Omni-Search for phones, plates, CNIE, banks/SWIFT, Text Scanner & SLA |
+| **Intel Hub v0.8** | `http://127.0.0.1:4170/intel-hub/` | Offline Omni-Search for phones, plates, CNIE, banks/SWIFT, Text Scanner & SLA |
+| **Mobility Lab** | `http://127.0.0.1:4170/mobility/` | Al Boraq LGV, ONCF, ADM tolls, ferry/air routing, isochrones & P-Median K-hub optimizer |
+| **Fiscal Lab** | `http://127.0.0.1:4170/fiscal-lab/` | CGI `2024–2026` Payroll Gross↔Net solver, Bulletin de Paie, AE/IS, ANCFCC & Solar PV |
 | **RGPH Explorer** | `http://127.0.0.1:4170/explorer/` | Official HCP RGPH 2024 charts, Lorenz inequality curve & paginated 1,503 communes |
 | **Zellige Lab** | `http://127.0.0.1:4170/zellige-lab/` | Parametric 6/8/10/12/16-fold Zellige CAD designer (SVG / DXF / OBJ / GLSL) |
-| **REST / OpenAPI** | `http://127.0.0.1:4170/v1/openapi.json` | Self-hosted JSON API (`GET /v1/health` → `0.7.0`) |
+| **API Explorer** | `http://127.0.0.1:4170/v1/docs` | Built-in offline OpenAPI `3.1` Explorer (`77` routes, `GET /v1/health` → `0.8.0`) |
 
-> **Tip:** Prefer launching apps separately? You can still run `node apps/studio/serve.mjs` (`:4173`), `node apps/intel-hub/serve.mjs` (`:4177`), `node apps/zellige-lab/serve.mjs` (`:4175`), `node apps/explorer/serve.mjs` (`:4176`), or `node packages/server/dist/bin.js` (`:4321`).
+> **Tip:** Prefer launching apps separately? You can still run `node apps/studio/serve.mjs` (`:4173`), `node apps/intel-hub/serve.mjs` (`:4177`), `node apps/fiscal-lab/serve.mjs` (`:4178`), `node apps/mobility/serve.mjs` (`:4179`), `node apps/zellige-lab/serve.mjs` (`:4175`), `node apps/explorer/serve.mjs` (`:4176`), or `node packages/server/dist/bin.js` (`:4321`).
 
 ---
 
 ## Live Screenshots
 
-Every image below is a **real `1440×900` capture** taken straight from Kharta v0.7 running locally — zero mockups.
+Every image below is a **real `1440×900` capture** taken straight from Kharta v0.8 running locally — zero mockups.
 
 ### Kharta Studio — 2D Zellige Map (All 12 Regions + Crisp Labels + Floating Controls)
 <img src="docs/assets/studio-2d-zellige.png" alt="Kharta Studio 2D Zellige showing all 12 Moroccan regions" width="100%" />
@@ -102,6 +104,15 @@ Every image below is a **real `1440×900` capture** taken straight from Kharta v
 | Theme-Synced COD Waterfall (MAD) | Unified Launcher (`127.0.0.1:4170`) |
 | --- | --- |
 | <img src="docs/assets/studio-cod-waterfall.png" alt="COD Unit Economics Waterfall chart in Light mode" /> | <img src="docs/assets/launcher.png" alt="Kharta v0.7 Unified Suite Launcher" /> |
+
+### NEW in v0.8 — Fiscal Lab & Mobility Lab
+| Fiscal Lab · CGI 2024–2026 Gross↔Net, AE/IS, ANCFCC & Solar | Mobility Lab · Tanger → Dakhla Route & Drive Cost Benchmark |
+| --- | --- |
+| <img src="docs/assets/fiscal-lab.png" alt="Kharta Fiscal Lab payroll simulator and breakdown" /> | <img src="docs/assets/mobility-route.png" alt="Kharta Mobility Lab routing from Tanger to Dakhla" /> |
+
+| Mobility Lab · P-Median K-Hub Warehouse Optimizer | Offline OpenAPI 3.1 Explorer (`/v1/docs` · 77 Endpoints) |
+| --- | --- |
+| <img src="docs/assets/mobility-hubs.png" alt="Kharta P-Median optimal warehouse placement on verified Morocco map" /> | <img src="docs/assets/api-docs.png" alt="Kharta Offline OpenAPI Explorer showing 77 endpoints" /> |
 
 ### RGPH 2024 Census Explorer & Parametric Zellige CAD Lab
 | RGPH 2024 Atlas (KPIs, Bar, Radar, Donut & Lorenz) | Zellige Lab (12-Fold Marrakech Terracotta + GLSL) |
@@ -189,8 +200,8 @@ curl -X POST "http://127.0.0.1:4170/v1/logistics/quote" \
   -d '{"origin":"Casablanca","destination":"Agadir","weightKg":2,"codAmountMad":350}'
 ```
 
-### MCP Server (21 Tools for AI Agents)
-Point any stdio MCP client at `node packages/mcp/dist/server.js` (`version: 0.7.0`). Exposes `kharta_geocode`, `kharta_point_lookup`, `kharta_route`, `kharta_audit_geojson`, `kharta_render_svg`, `kharta_spatial_stats`, `kharta_validate_ma_id`, `kharta_scrub_pii`, `kharta_sql`, `kharta_parse_address`, `kharta_darija_intent`, `kharta_transliterate`, `kharta_cod_sim`, `kharta_omni_lookup`, `kharta_scan_text_intel`, `kharta_decode_plate`, `kharta_shipping_quote`, `kharta_ma_holidays`, and more.
+### MCP Server (36 Tools for AI Agents)
+Point any stdio MCP client at `node packages/mcp/dist/server.js` (`version: 0.8.0`). Exposes all 21 core tools plus 15 v0.8 additions: `kharta_payroll_ma`, `kharta_gross_from_net`, `kharta_corporate_is`, `kharta_ae_tax`, `kharta_real_estate_tax`, `kharta_compare_regimes`, `kharta_multimodal_route`, `kharta_reachable_hubs`, `kharta_optimize_hubs`, `kharta_renewable_yield`, `kharta_darija_lexicon`, `kharta_toponym_etymology`, `kharta_dedupe_addresses`, `kharta_open_data_search`, and `kharta_diff_geojson`.
 
 ### Python SDK (`kharta-py`)
 ```bash
@@ -201,20 +212,20 @@ uv run python -c "from kharta.directory import MOROCCAN_BANKS; from kharta.nlp i
 
 ---
 
-## Architecture (`34` Workspaces + Python SDK)
+## Architecture (`44` Workspaces + Python SDK)
 
-`31,490` lines across `204` source & test files (excluding `dist/`, `node_modules/`, `.venv/`):
+**`49,466` pure code & test lines** across **`308` source & test files** (`50,857` total text lines including `22` Markdown docs; excluding `dist/`, `node_modules/`, `.venv/`, `package-lock.json`):
 
 | Layer | Workspaces |
 | --- | --- |
-| **Core Geometry & Data** | `@kharta/core` (`.khb` v1 codec, R-tree, ear-clipping, Merchich EPSG `26191–26195`), `@kharta/data`, `@kharta/data-intel` (RGPH 2024/2014), `@kharta/formats` (WKT/KML/GPX/PostGIS/TopoJSON/CSV) |
-| **Search, Routing & SQL** | `@kharta/search` (AR/FR/ZGH/Arabizi/fuzzy), `@kharta/routing` (A*/Dijkstra corridors), `@kharta/spatial` (Gini/Moran's I/Geary's C/Gi*/KDE/hexbins), `@kharta/sql-engine` |
-| **Morocco Intelligence** | `@kharta/ma-standards` (RIB/IBAN/ICE/CIN/CNDP), `@kharta/ma-directory` (33 banks, telecom, plates, CNIE, courts, ports, airports, zones), `@kharta/intel-lookup`, `@kharta/nlp-darija`, `@kharta/calendar-ma`, `@kharta/logistics`, `@kharta/morocco-finance` |
-| **Rendering, Design & Docs** | `@kharta/renderer-svg` (6 themes), `@kharta/renderer-gl` (WebGL2 2D/3D), `@kharta/engine-2d`, `@kharta/charts`, `@kharta/zellige` (SVG/DXF/OBJ/GLSL), `@kharta/rtl-pdf` |
-| **Frameworks & Ecosystem** | `@kharta/react`, `@kharta/vue`, `@kharta/svelte`, `@kharta/geo-audit` (SARIF v2.1.0), `@kharta/server` (OpenAPI 3.1), `@kharta/proxy` (CNDP SSE proxy), `@kharta/cli`, `@kharta/mcp` (21 tools), `@kharta/testing-kit`, `packages/python` (`kharta-py`) |
-| **Web Applications** | `apps/studio`, `apps/intel-hub`, `apps/explorer`, `apps/zellige-lab`, `apps/docs` |
+| **Core Geometry & Data** | `@kharta/core` (`.khb` v1 codec, R-tree, ear-clipping, Merchich EPSG `26191–26195`), `@kharta/data`, `@kharta/data-intel` (RGPH 2024/2014), `@kharta/formats`, `@kharta/wasm-bridge` (KHC2 delta codec, MapLibre styles, PostGIS/SQLite DDL, visual SVG/SARIF GeoJSON diff), `@kharta/worker-pool` |
+| **Search, Routing & Simulation** | `@kharta/search`, `@kharta/routing`, `@kharta/transport-ma` (LGV/ONCF timetables, ADM A1–A7 tolls, ferries, air, MD-CVRP, 12×12 freight matrix, urban transit), `@kharta/geo-sim` (P-Median, Huff, Voronoi, solar/wind, DEM/D8 hydrology, hotspots, EV corridors, microgrids), `@kharta/spatial`, `@kharta/sql-engine` |
+| **Morocco Intelligence & Law** | `@kharta/ma-standards`, `@kharta/ma-directory`, `@kharta/ma-open-data` (75-province crosswalk, 32-city atlas, universities, dams/renewables/UNESCO/CHUs, festivals, terroir, knowledge graph), `@kharta/intel-lookup`, `@kharta/tax-law-ma` (CGI 2024–2026 payroll, AE/IS, ANCFCC/TPI, PCGE Loi 9-88, Investment Charter 03-22, contracts), `@kharta/nlp-darija`, `@kharta/darija-corpus` (650+ lexicon, verbs, proverbs, phrasebook, IRCAM Tifinagh, deduper), `@kharta/calendar-ma`, `@kharta/logistics`, `@kharta/morocco-finance` |
+| **Rendering, UI & Design** | `@kharta/renderer-svg` (6 themes), `@kharta/renderer-gl` (WebGL2 2D/3D), `@kharta/engine-2d`, `@kharta/charts`, `@kharta/zellige` (SVG/DXF/OBJ/GLSL), `@kharta/rtl-pdf`, `@kharta/ui-kit` |
+| **Frameworks & Ecosystem** | `@kharta/react`, `@kharta/vue`, `@kharta/svelte`, `@kharta/geo-audit`, `@kharta/server` (`77` OpenAPI 3.1 endpoints + `/v1/docs`), `@kharta/proxy`, `@kharta/cli` (`v0.8`), `@kharta/mcp` (`36` tools), `@kharta/testing-kit`, `packages/python` (`kharta-py v0.8`) |
+| **Web Applications** | `apps/studio`, `apps/intel-hub`, `apps/mobility`, `apps/fiscal-lab`, `apps/explorer`, `apps/zellige-lab`, `apps/docs` |
 
-Additional technical docs live in [`docs/`](docs/): [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [API.md](docs/API.md) · [INTEL_LOOKUP.md](docs/INTEL_LOOKUP.md) · [MA_DIRECTORY.md](docs/MA_DIRECTORY.md) · [MA_STANDARDS.md](docs/MA_STANDARDS.md) · [LOGISTICS_MA.md](docs/LOGISTICS_MA.md) · [CALENDAR_MA.md](docs/CALENDAR_MA.md) · [NLP_DARIJA.md](docs/NLP_DARIJA.md) · [SQL_GUIDE.md](docs/SQL_GUIDE.md) · [ZELLIGE_MATH.md](docs/ZELLIGE_MATH.md) · [FORMATS.md](docs/FORMATS.md) · [COOKBOOK.md](docs/COOKBOOK.md).
+Additional technical docs live in [`docs/`](docs/): [TAX_LAW_MA.md](docs/TAX_LAW_MA.md) · [TRANSPORT_MA.md](docs/TRANSPORT_MA.md) · [GEO_SIM.md](docs/GEO_SIM.md) · [DARIJA_CORPUS.md](docs/DARIJA_CORPUS.md) · [PCGE_AND_CONTRACTS.md](docs/PCGE_AND_CONTRACTS.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [API.md](docs/API.md) · [INTEL_LOOKUP.md](docs/INTEL_LOOKUP.md) · [MA_DIRECTORY.md](docs/MA_DIRECTORY.md) · [MA_STANDARDS.md](docs/MA_STANDARDS.md) · [LOGISTICS_MA.md](docs/LOGISTICS_MA.md) · [CALENDAR_MA.md](docs/CALENDAR_MA.md) · [NLP_DARIJA.md](docs/NLP_DARIJA.md) · [SQL_GUIDE.md](docs/SQL_GUIDE.md) · [ZELLIGE_MATH.md](docs/ZELLIGE_MATH.md) · [FORMATS.md](docs/FORMATS.md) · [COOKBOOK.md](docs/COOKBOOK.md).
 
 ---
 
@@ -224,9 +235,9 @@ Measured locally on **Windows (Node `24.19.0`, Bun `1.4.0`, Python `3.13.14`)**:
 
 | Check | Result |
 | --- | --- |
-| `npm run build` | `34 / 34` workspaces built cleanly |
-| `bun test` | **`141 / 141`** passing across `30` test files (`2,861+ expect()`) |
-| `uv run pytest -v` | **`16 / 16`** passing |
+| `bun test` | **`191 / 191`** passing across `39` test files (`3,470+ expect()`) |
+| `uv run pytest -v` | **`28 / 28`** passing |
+| Unified `:4170` server RAM | **`62.4 MB`** Working Set (`6` apps + `77` API endpoints + `/v1/docs`) |
 | `cli.js audit regions.geojson --strict --expect-regions` | **`passed: true`**, `12` features, `0` errors, `0` warnings |
 | `regions.lod1.khb` | **`18.9 KB`** (decode: **`12.2 ms`**) |
 | `communes.lod1.khb` (1,502 polygons) | **`638.4 KB`** (decode: **`30.3 ms`**) |

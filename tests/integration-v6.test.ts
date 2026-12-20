@@ -19,11 +19,11 @@ afterAll(async () => {
 });
 
 describe("Kharta v0.6 REST API", () => {
-  test("OpenAPI reports 0.7.0 and includes v0.6 paths", async () => {
+  test("OpenAPI reports 0.8.0 and includes v0.6 paths", async () => {
     const res = await fetch(`${baseUrl}/v1/openapi.json`);
     expect(res.status).toBe(200);
     const spec = (await res.json()) as { info: { version: string }; paths: Record<string, unknown> };
-    expect(spec.info.version).toBe("0.7.0");
+    expect(spec.info.version).toBe("0.8.0");
     expect(spec.paths["/v1/lookup/omni"]).toBeDefined();
     expect(spec.paths["/v1/directory/telecom"]).toBeDefined();
     expect(spec.paths["/v1/logistics/quote"]).toBeDefined();
@@ -90,7 +90,7 @@ describe("Kharta v0.6 REST API", () => {
 });
 
 describe("Kharta v0.6 MCP & CLI", () => {
-  test("MCP exposes 21 tools and answers kharta_omni_lookup", () => {
+  test("MCP exposes 36 tools and answers kharta_omni_lookup", () => {
     const payload = [
       JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
       JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }),
@@ -100,8 +100,8 @@ describe("Kharta v0.6 MCP & CLI", () => {
     const run = spawnSync("node", ["packages/mcp/dist/server.js"], { input: payload, encoding: "utf8" });
     expect(run.status).toBe(0);
     const lines = run.stdout.trim().split("\n").map((l) => JSON.parse(l) as { id: number; result: { tools?: unknown[]; serverInfo?: { version: string }; content?: Array<{ text: string }> } });
-    expect(lines.find((l) => l.id === 1)?.result.serverInfo?.version).toBe("0.7.0");
-    expect(lines.find((l) => l.id === 2)?.result.tools?.length).toBe(21);
+    expect(lines.find((l) => l.id === 1)?.result.serverInfo?.version).toBe("0.8.0");
+    expect(lines.find((l) => l.id === 2)?.result.tools?.length).toBe(36);
     expect(lines.find((l) => l.id === 3)?.result.content?.[0]?.text).toContain("INWI");
   });
 
