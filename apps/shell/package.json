@@ -1,0 +1,29 @@
+{
+  "name": "@kharta/shell",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kharta Studio OS v1.0 — Unified Obsidian Cartography desktop & web workspace.",
+  "scripts": {
+    "build": "bun build src/main.ts --outfile dist/shell.js --target browser --minify && bun build src/styles.css --outfile dist/shell.css"
+  },
+  "dependencies": {
+    "@kharta/design-system": "1.0.0",
+    "@kharta/shell-core": "1.0.0",
+    "@kharta/core": "0.1.0",
+    "@kharta/renderer-svg": "0.1.0",
+    "@kharta/spatial": "0.2.0",
+    "@kharta/formats": "0.2.0",
+    "@kharta/ma-standards": "0.2.0",
+    "@kharta/ma-directory": "0.6.0",
+    "@kharta/intel-lookup": "0.6.0",
+    "@kharta/calendar-ma": "0.6.0",
+    "@kharta/logistics": "0.6.0",
+    "@kharta/zellige": "0.3.0",
+    "@kharta/charts": "0.4.0",
+    "@kharta/tax-law-ma": "0.8.0",
+    "@kharta/transport-ma": "0.8.0",
+    "@kharta/geo-sim": "0.8.0",
+    "@kharta/ma-open-data": "0.8.0"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "kharta-desktop",
   "productName": "Kharta",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "Kharta — Offline Morocco Geospatial, Identifier Intelligence, Mobility, Fiscal & Zellige Desktop Suite",
   "author": "Yassine Fares <yassinfaresgb@gmail.com> (https://0xswift.space)",
   "license": "MIT",
@@ -28,7 +28,6 @@
     "files": [
       "main.js",
       "preload.js",
-      "shell.html",
       "splash.html",
       "build/icon.png",
       "build/icon.ico",

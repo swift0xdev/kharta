@@ -18,6 +18,7 @@ const PORT = Number(process.env.PORT ?? 4170);
 const HOST = process.env.HOST ?? "127.0.0.1";
 
 const APPS = {
+  shell: resolve(ROOT, "apps", "shell"),
   studio: resolve(ROOT, "apps", "studio"),
   "intel-hub": resolve(ROOT, "apps", "intel-hub"),
   "zellige-lab": resolve(ROOT, "apps", "zellige-lab"),
@@ -662,14 +663,26 @@ export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
     }
 
     if (urlPath === "/") {
-      const html = launcherHtml(server.address()?.port ?? port);
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache",
-        "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": HTML_CSP,
-      });
-      res.end(html);
+      try {
+        const shellHtml = await readFile(join(APPS.shell, "index.html"), "utf8");
+        const html = shellHtml.replaceAll("./dist/", "/shell/dist/");
+        res.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": HTML_CSP,
+        });
+        res.end(html);
+      } catch {
+        const html = launcherHtml(server.address()?.port ?? port);
+        res.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": HTML_CSP,
+        });
+        res.end(html);
+      }
       return;
     }
 
@@ -693,7 +706,7 @@ export async function startUnifiedServer({ host = HOST, port = PORT } = {}) {
       matchedPrefix = true;
       filePath = safeResolve(INTEL_DIR, urlPath.slice("/intel/".length));
     } else {
-      const m = /^\/(studio|intel-hub|zellige-lab|explorer|mobility|fiscal-lab)\/(.*)$/.exec(urlPath);
+      const m = /^\/(shell|studio|intel-hub|zellige-lab|explorer|mobility|fiscal-lab)\/(.*)$/.exec(urlPath);
       if (m) {
         matchedPrefix = true;
         const appDir = APPS[m[1]];

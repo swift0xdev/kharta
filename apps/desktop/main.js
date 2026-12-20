@@ -2,7 +2,6 @@
 
 const {
   app,
-  BaseWindow,
   BrowserWindow,
   dialog,
   ipcMain,
@@ -11,13 +10,12 @@ const {
   screen,
   shell,
   Tray,
-  WebContentsView,
 } = require("electron");
 const path = require("node:path");
-const { existsSync } = require("node:fs");
+const { existsSync, readFileSync, writeFileSync } = require("node:fs");
 const { pathToFileURL } = require("node:url");
 
-const CHROME_HEIGHT = 42;
+const TITLEBAR_H = 44;
 const ALLOWED_EXTERNAL_HOSTS = new Set([
   "github.com",
   "0xswift.space",
@@ -28,21 +26,20 @@ const ALLOWED_EXTERNAL_HOSTS = new Set([
   "www.openstreetmap.org",
 ]);
 
-const ROUTES = [
-  { label: "Suite Home", path: "/" },
-  { label: "Kharta Studio", path: "/studio/" },
-  { label: "Intel Hub", path: "/intel-hub/" },
-  { label: "Mobility Lab", path: "/mobility/" },
-  { label: "Fiscal Lab", path: "/fiscal-lab/" },
-  { label: "RGPH Explorer", path: "/explorer/" },
-  { label: "Zellige Lab", path: "/zellige-lab/" },
-  { label: "API Docs", path: "/v1/docs" },
+const TRAY_VIEWS = [
+  { label: "Workspace", id: "home" },
+  { label: "Map Studio", id: "studio" },
+  { label: "Intel Hub", id: "intel" },
+  { label: "Mobility Lab", id: "mobility" },
+  { label: "Fiscal & Solar Lab", id: "fiscal" },
+  { label: "RGPH 2024 Atlas", id: "explorer" },
+  { label: "Zellige CAD", id: "zellige" },
+  { label: "API Console", id: "api" },
+  { label: "Settings", id: "settings" },
 ];
 
 let mainWin = null;
 let splashWin = null;
-let chromeView = null;
-let appView = null;
 let tray = null;
 let unifiedServer = null;
 let baseUrl = "";
@@ -76,6 +73,39 @@ function getIconPath(file) {
   return path.join(__dirname, "build", "icon.png");
 }
 
+function stateFilePath() {
+  return path.join(app.getPath("userData"), "window-state.json");
+}
+
+function loadWindowState() {
+  const { width: workW, height: workH } = screen.getPrimaryDisplay().workAreaSize;
+  const fallback = {
+    width: Math.min(1380, Math.max(980, Math.floor(workW * 0.92))),
+    height: Math.min(880, Math.max(640, Math.floor(workH * 0.9))),
+    isMaximized: false,
+  };
+  try {
+    const raw = readFileSync(stateFilePath(), "utf8");
+    const s = JSON.parse(raw);
+    const width = Math.min(workW, Math.max(960, Number(s.width) || fallback.width));
+    const height = Math.min(workH, Math.max(620, Number(s.height) || fallback.height));
+    return { width, height, isMaximized: Boolean(s.isMaximized) };
+  } catch {
+    return fallback;
+  }
+}
+
+function saveWindowState() {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  try {
+    const isMaximized = mainWin.isMaximized();
+    const b = isMaximized ? mainWin.getNormalBounds() : mainWin.getBounds();
+    writeFileSync(stateFilePath(), JSON.stringify({ width: b.width, height: b.height, isMaximized }));
+  } catch {
+    // ignore state save failure
+  }
+}
+
 function sendSplashStage(text, pct) {
   if (!splashWin || splashWin.isDestroyed()) return;
   splashWin.webContents.executeJavaScript(
@@ -85,73 +115,49 @@ function sendSplashStage(text, pct) {
 
 function createSplash() {
   splashWin = new BrowserWindow({
-    width: 460,
-    height: 310,
+    width: 440,
+    height: 300,
     frame: false,
-    transparent: false,
-    backgroundColor: "#060c15",
+    backgroundColor: "#08090c",
     resizable: false,
     center: true,
     show: false,
     alwaysOnTop: true,
-    skipTaskbar: false,
     icon: getIconPath("icon.png"),
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   splashWin.loadFile(path.join(__dirname, "splash.html"));
   splashWin.once("ready-to-show", () => splashWin && !splashWin.isDestroyed() && splashWin.show());
 }
 
-function navigateApp(relPath) {
-  if (!appView || appView.webContents.isDestroyed() || !baseUrl) return;
-  const safe = typeof relPath === "string" && relPath.startsWith("/") ? relPath : "/";
-  const target = new URL(safe, baseUrl);
-  if (target.origin !== new URL(baseUrl).origin) return;
-  appView.webContents.loadURL(target.href);
-  if (mainWin && !mainWin.isDestroyed()) {
-    if (mainWin.isMinimized()) mainWin.restore();
-    mainWin.show();
-    mainWin.focus();
-  }
-}
-
-function notifyRoute() {
-  if (!chromeView || chromeView.webContents.isDestroyed() || !appView || appView.webContents.isDestroyed()) return;
-  try {
-    const u = new URL(appView.webContents.getURL());
-    chromeView.webContents.send("shell:route-changed", u.pathname);
-  } catch {
-    chromeView.webContents.send("shell:route-changed", "/");
-  }
-}
-
-function layoutViews() {
-  if (!mainWin || mainWin.isDestroyed() || !chromeView || !appView) return;
-  const { width, height } = mainWin.getContentBounds();
-  const top = CHROME_HEIGHT;
-  chromeView.setBounds({ x: 0, y: 0, width, height: top });
-  appView.setBounds({ x: 0, y: top, width, height: Math.max(100, height - top) });
+function goView(viewId) {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  mainWin.webContents.send("shell:navigate", viewId);
+  if (mainWin.isMinimized()) mainWin.restore();
+  mainWin.show();
+  mainWin.focus();
 }
 
 function setupTray() {
-  const iconFile = existsSync(getIconPath("tray.png")) ? getIconPath("tray.png") : getIconPath("icon.png");
-  const img = nativeImage.createFromPath(iconFile).resize({ width: 16, height: 16 });
-  tray = new Tray(img);
-  tray.setToolTip("Kharta v0.9 — Offline Morocco Suite");
-  const menu = Menu.buildFromTemplate([
-    ...ROUTES.map((r) => ({ label: r.label, click: () => navigateApp(r.path) })),
-    { type: "separator" },
-    { label: "Open in Default Browser", click: () => baseUrl && shell.openExternal(baseUrl) },
-    { label: "GitHub Repository", click: () => shell.openExternal("https://github.com/swift0xdev/kharta") },
-    { type: "separator" },
-    { label: "Quit Kharta", click: () => { isQuitting = true; app.quit(); } },
-  ]);
-  tray.setContextMenu(menu);
-  tray.on("click", () => navigateApp("/"));
+  try {
+    const iconFile = existsSync(getIconPath("tray.png")) ? getIconPath("tray.png") : getIconPath("icon.png");
+    const img = nativeImage.createFromPath(iconFile).resize({ width: 16, height: 16 });
+    tray = new Tray(img);
+    tray.setToolTip("Kharta Studio OS v1.0");
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        ...TRAY_VIEWS.map((v) => ({ label: v.label, click: () => goView(v.id) })),
+        { type: "separator" },
+        { label: "Open in Default Browser", click: () => baseUrl && shell.openExternal(baseUrl) },
+        { label: "GitHub Repository", click: () => shell.openExternal("https://github.com/swift0xdev/kharta") },
+        { type: "separator" },
+        { label: "Quit Kharta", click: () => { isQuitting = true; app.quit(); } },
+      ])
+    );
+    tray.on("click", () => goView("home"));
+  } catch {
+    // tray optional in headless environments
+  }
 }
 
 function isAllowedExternal(rawUrl) {
@@ -176,36 +182,26 @@ async function boot() {
   const mod = await import(pathToFileURL(servePath).href);
   unifiedServer = await mod.startUnifiedServer({ host: "127.0.0.1", port: 0 });
   baseUrl = `http://${unifiedServer.host}:${unifiedServer.port}`;
-  sendSplashStage("Loading verified Morocco geometry & registries…", 68);
+  sendSplashStage("Loading Studio OS workspace…", 72);
 
   const isMac = process.platform === "darwin";
-  const { width: workW, height: workH } = screen.getPrimaryDisplay().workAreaSize;
-  const winW = Math.min(1380, Math.max(960, Math.floor(workW * 0.92)));
-  const winH = Math.min(880, Math.max(620, Math.floor(workH * 0.9)));
-  mainWin = new BaseWindow({
-    width: winW,
-    height: winH,
+  const winState = loadWindowState();
+
+  mainWin = new BrowserWindow({
+    width: winState.width,
+    height: winState.height,
     minWidth: 960,
     minHeight: 620,
     center: true,
     show: false,
-    title: "Kharta — Offline Morocco Suite",
-    backgroundColor: "#060c15",
+    title: "Kharta Studio OS v1.0",
+    backgroundColor: "#08090c",
     icon: getIconPath(process.platform === "win32" ? "icon.ico" : "icon.png"),
     titleBarStyle: isMac ? "hiddenInset" : "hidden",
     ...(process.platform === "win32"
-      ? {
-          titleBarOverlay: {
-            color: "#070e18",
-            symbolColor: "#e2e8f0",
-            height: CHROME_HEIGHT,
-          },
-        }
+      ? { titleBarOverlay: { color: "#0c0e13", symbolColor: "#f2f4f8", height: TITLEBAR_H } }
       : {}),
-    ...(isMac ? { trafficLightPosition: { x: 14, y: 14 } } : {}),
-  });
-
-  chromeView = new WebContentsView({
+    ...(isMac ? { trafficLightPosition: { x: 14, y: 15 } } : {}),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -214,82 +210,29 @@ async function boot() {
     },
   });
 
-  appView = new WebContentsView({
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
+  mainWin.setMenuBarVisibility(false);
+  mainWin.on("resize", saveWindowState);
+  mainWin.on("move", saveWindowState);
+  mainWin.on("close", saveWindowState);
+  mainWin.on("closed", () => { mainWin = null; });
+
+  ipcMain.on("shell:set-theme", (_e, theme) => {
+    if (!mainWin || mainWin.isDestroyed() || process.platform !== "win32") return;
+    mainWin.setTitleBarOverlay(
+      theme === "atelier"
+        ? { color: "#ebedf2", symbolColor: "#0f172a", height: TITLEBAR_H }
+        : { color: "#0c0e13", symbolColor: "#f2f4f8", height: TITLEBAR_H }
+    );
   });
 
-  mainWin.contentView.addChildView(chromeView);
-  mainWin.contentView.addChildView(appView);
-  layoutViews();
-
-  mainWin.on("resize", layoutViews);
-  mainWin.on("maximize", layoutViews);
-  mainWin.on("unmaximize", layoutViews);
-  mainWin.on("closed", () => {
-    mainWin = null;
-    chromeView = null;
-    appView = null;
-  });
-
-  chromeView.webContents.loadFile(path.join(__dirname, "shell.html"), {
-    query: { platform: process.platform, version: app.getVersion() },
-  });
-
-  // Security allowlist on navigation & popups inside appView
-  appView.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(baseUrl)) {
-      navigateApp(new URL(url).pathname + new URL(url).search);
-      return { action: "deny" };
-    }
-    if (isAllowedExternal(url)) shell.openExternal(url);
+  mainWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith(baseUrl) || isAllowedExternal(url)) shell.openExternal(url);
     return { action: "deny" };
   });
 
-  appView.webContents.on("did-navigate", notifyRoute);
-  appView.webContents.on("did-navigate-in-page", notifyRoute);
-
-  appView.webContents.on("before-input-event", (event, input) => {
-    if (input.type !== "keyDown") return;
-    const modKey = isMac ? input.meta : input.control;
-    if (modKey && !input.shift && !input.alt) {
-      const idx = Number(input.key);
-      if (idx >= 1 && idx <= 6) {
-        event.preventDefault();
-        navigateApp(ROUTES[idx].path);
-      } else if (input.key.toLowerCase() === "0" || input.key.toLowerCase() === "h") {
-        event.preventDefault();
-        navigateApp("/");
-      } else if (input.key.toLowerCase() === "r") {
-        event.preventDefault();
-        appView.webContents.reload();
-      }
-    } else if (input.alt && input.key === "ArrowLeft" && appView.webContents.navigationHistory.canGoBack()) {
-      event.preventDefault();
-      appView.webContents.navigationHistory.goBack();
-    } else if (input.alt && input.key === "ArrowRight" && appView.webContents.navigationHistory.canGoForward()) {
-      event.preventDefault();
-      appView.webContents.navigationHistory.goForward();
-    }
-  });
-
-  ipcMain.on("shell:navigate", (_e, route) => navigateApp(route));
-  ipcMain.on("shell:history", (_e, action) => {
-    if (!appView || appView.webContents.isDestroyed()) return;
-    const h = appView.webContents.navigationHistory;
-    if (action === "back" && h.canGoBack()) h.goBack();
-    else if (action === "forward" && h.canGoForward()) h.goForward();
-    else if (action === "reload") appView.webContents.reload();
-  });
-  ipcMain.on("shell:open-external", (_e, rawUrl) => {
-    if (isAllowedExternal(rawUrl)) shell.openExternal(rawUrl);
-  });
-
-  const revealMain = () => {
+  const reveal = () => {
     if (mainWin && !mainWin.isDestroyed()) {
+      if (winState.isMaximized) mainWin.maximize();
       if (!mainWin.isVisible()) mainWin.show();
       mainWin.focus();
     }
@@ -298,16 +241,15 @@ async function boot() {
       splashWin = null;
     }
   };
-  const fallbackTimer = setTimeout(revealMain, 3200);
-  appView.webContents.once("did-finish-load", () => {
+  const fallbackTimer = setTimeout(reveal, 3000);
+  mainWin.webContents.once("did-finish-load", () => {
     clearTimeout(fallbackTimer);
     sendSplashStage("Ready.", 100);
-    setTimeout(revealMain, 300);
+    setTimeout(reveal, 240);
   });
 
   setupTray();
-  sendSplashStage("Opening Kharta Studio launcher…", 88);
-  await appView.webContents.loadURL(`${baseUrl}/`);
+  await mainWin.loadURL(`${baseUrl}/`);
 }
 
 app.whenReady().then(boot).catch((err) => {
@@ -316,7 +258,7 @@ app.whenReady().then(boot).catch((err) => {
   try {
     dialog.showErrorBox("Kharta failed to start", err instanceof Error ? err.message : String(err));
   } catch {
-    // ignore headless dialog failure
+    // ignore headless dialog error
   }
   isQuitting = true;
   app.quit();
@@ -327,24 +269,16 @@ app.on("before-quit", async (event) => {
     event.preventDefault();
     const srv = unifiedServer;
     unifiedServer = null;
-    try {
-      await srv.close();
-    } catch {
-      // ignore shutdown race
-    }
+    try { await srv.close(); } catch { /* ignore */ }
     isQuitting = true;
     app.quit();
   }
 });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin" || isQuitting) {
-    app.quit();
-  }
+  if (process.platform !== "darwin" || isQuitting) app.quit();
 });
 
 app.on("activate", () => {
-  if (!mainWin && baseUrl) {
-    boot().catch(() => {});
-  }
+  if (!mainWin && baseUrl) boot().catch(() => {});
 });

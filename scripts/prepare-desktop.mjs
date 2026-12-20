@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const OUT = resolve(ROOT, "apps", "desktop", "runtime");
-const APPS = ["studio", "intel-hub", "zellige-lab", "explorer", "mobility", "fiscal-lab"];
+const APPS = ["shell", "studio", "intel-hub", "zellige-lab", "explorer", "mobility", "fiscal-lab"];
 
 async function readPkgJson(pkgDir) {
   return JSON.parse(await readFile(join(pkgDir, "package.json"), "utf8"));

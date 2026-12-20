@@ -1,0 +1,193 @@
+/* Kharta Studio OS v1.0 — Obsidian Cartography Design Tokens */
+:root,
+html[data-theme="obsidian"] {
+  color-scheme: dark;
+
+  /* 4-Step Quiet Obsidian Elevation */
+  --k-bg-app: #08090c;
+  --k-bg-rail: #0c0e13;
+  --k-bg-panel: #111319;
+  --k-bg-elevated: #171a23;
+  --k-bg-control: #1c202b;
+  --k-bg-hover: rgba(255, 255, 255, 0.045);
+  --k-bg-active: rgba(16, 185, 129, 0.11);
+
+  /* Translucent Hairlines (zero chunky borders) */
+  --k-border: rgba(255, 255, 255, 0.068);
+  --k-border-subtle: rgba(255, 255, 255, 0.042);
+  --k-border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Typography Contrast Hierarchy */
+  --k-text-1: #f2f4f8;
+  --k-text-2: #9ca3b4;
+  --k-text-3: #687083;
+  --k-text-inv: #05110d;
+
+  /* Disciplined Accent Palette */
+  --k-accent: #10b981;
+  --k-accent-hover: #34d399;
+  --k-accent-soft: rgba(16, 185, 129, 0.12);
+  --k-accent-ring: rgba(16, 185, 129, 0.34);
+  --k-brass: #c9a962;
+  --k-brass-soft: rgba(201, 169, 98, 0.12);
+  --k-warn: #f59e0b;
+  --k-warn-soft: rgba(245, 158, 11, 0.12);
+  --k-danger: #ef4444;
+  --k-danger-soft: rgba(239, 68, 68, 0.12);
+  --k-info: #38bdf8;
+  --k-info-soft: rgba(56, 189, 248, 0.11);
+
+  /* Shadows */
+  --k-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --k-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--k-border);
+  --k-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--k-border-strong);
+
+  /* Dot Grid (Canvas backdrops) */
+  --k-dot-color: rgba(255, 255, 255, 0.055);
+  --k-map-ocean: #090b10;
+  --k-map-stroke: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="atelier"] {
+  color-scheme: light;
+
+  --k-bg-app: #f4f5f7;
+  --k-bg-rail: #ebedf2;
+  --k-bg-panel: #ffffff;
+  --k-bg-elevated: #ffffff;
+  --k-bg-control: #f1f3f6;
+  --k-bg-hover: rgba(15, 23, 42, 0.04);
+  --k-bg-active: rgba(5, 150, 105, 0.1);
+
+  --k-border: rgba(15, 23, 42, 0.085);
+  --k-border-subtle: rgba(15, 23, 42, 0.05);
+  --k-border-strong: rgba(15, 23, 42, 0.16);
+
+  --k-text-1: #0f172a;
+  --k-text-2: #475569;
+  --k-text-3: #64748b;
+  --k-text-inv: #ffffff;
+
+  --k-accent: #059669;
+  --k-accent-hover: #047857;
+  --k-accent-soft: rgba(5, 150, 105, 0.1);
+  --k-accent-ring: rgba(5, 150, 105, 0.28);
+  --k-brass: #9a7424;
+  --k-brass-soft: rgba(154, 116, 36, 0.1);
+  --k-warn: #d97706;
+  --k-warn-soft: rgba(217, 119, 6, 0.1);
+  --k-danger: #dc2626;
+  --k-danger-soft: rgba(220, 38, 38, 0.1);
+  --k-info: #0284c7;
+  --k-info-soft: rgba(2, 132, 199, 0.1);
+
+  --k-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --k-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09), 0 0 0 1px var(--k-border);
+  --k-shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.16), 0 0 0 1px var(--k-border-strong);
+
+  --k-dot-color: rgba(15, 23, 42, 0.08);
+  --k-map-ocean: #eef1f5;
+  --k-map-stroke: rgba(15, 23, 42, 0.16);
+}
+
+:root {
+  /* Fonts (100% offline system stack tuned for Inter/Segoe/SF/Noto) */
+  --k-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Noto Sans Arabic", "Noto Sans Tifinagh", Roboto, sans-serif;
+  --k-font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, Consolas, Menlo, monospace;
+
+  /* 4px Spacing Scale */
+  --k-sp-1: 4px;
+  --k-sp-2: 8px;
+  --k-sp-3: 12px;
+  --k-sp-4: 16px;
+  --k-sp-5: 20px;
+  --k-sp-6: 24px;
+  --k-sp-8: 32px;
+
+  /* Radii */
+  --k-r-sm: 6px;
+  --k-r-md: 8px;
+  --k-r-lg: 12px;
+  --k-r-xl: 16px;
+  --k-r-pill: 999px;
+
+  /* Layout Dimensions */
+  --k-titlebar-h: 44px;
+  --k-statusbar-h: 26px;
+  --k-rail-w: 56px;
+  --k-rail-w-open: 214px;
+  --k-inspector-w: 316px;
+
+  /* GPU-Only Motion Language */
+  --k-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --k-ease-micro: cubic-bezier(0.2, 0, 0, 1);
+  --k-dur-micro: 90ms;
+  --k-dur-fast: 140ms;
+  --k-dur-med: 190ms;
+  --k-dur-panel: 220ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--k-bg-app);
+  color: var(--k-text-1);
+  font-family: var(--k-font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--k-font-mono); font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* Universal Slim Themed Scrollbars (never bright white default) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.24) transparent;
+}
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+html[data-theme="atelier"] *::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.16); }
+html[data-theme="atelier"] *::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.32); }
+
+/* Focus Ring Discipline */
+:focus-visible {
+  outline: 2px solid var(--k-accent);
+  outline-offset: 1px;
+}
+
+@keyframes k-view-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes k-pop-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes k-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.2); }
+}
+@keyframes k-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -37,6 +37,8 @@
     "packages/geo-sim",
     "packages/ma-open-data",
     "packages/ui-kit",
+    "packages/design-system",
+    "packages/shell-core",
     "packages/worker-pool",
     "packages/wasm-bridge",
     "packages/engine-2d",
@@ -56,7 +58,8 @@
     "apps/explorer",
     "apps/intel-hub",
     "apps/fiscal-lab",
-    "apps/mobility"
+    "apps/mobility",
+    "apps/shell"
   ],
   "scripts": {
     "pipeline:fetch": "node data-pipeline/fetch.mjs",
